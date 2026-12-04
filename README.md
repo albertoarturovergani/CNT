@@ -1,4 +1,10 @@
 # Computational Neuroscience Tutorial 
+
+**[Open the CNT web laboratory](https://albertoarturovergani.github.io/CNT/)**
+
+Browse the model catalogue, teaching notes and source notebooks. The portal shows
+whether the online Python dashboard is connected.
+
 This tutorial has been designed for the following classes:
 
 - [25-26] Introduction to Algorithms for Modeling Virtual Brain Twins, Psy MSc, IUSS/UNIPV
