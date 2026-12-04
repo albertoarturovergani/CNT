@@ -52,6 +52,12 @@ plots in the single-neuron explorer and PyNN E/I benchmark show samples during
 integration. Final downloads retain the complete original recording; the preview
 does not impose a biological-time-to-wall-clock-time guarantee.
 
+Two additional [Vogels–Abbott-derived network experiments](docs/balanced-plasticity.md)
+explore short-term synaptic depression/facilitation and long-term E→E spike-pair
+plasticity. They show activity and synaptic histories during integration, support
+a seeded static control, and export initial/final weights with their connection
+identifiers. The original static benchmark remains available separately.
+
 See [web deployment](docs/web-deployment.md) for the GitHub Pages workflow, the
 portable Docker image, the optional Render configuration and the tested dependency
 lock. Existing local and notebook workflows remain available below.

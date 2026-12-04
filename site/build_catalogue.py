@@ -118,6 +118,66 @@ entries.append({"id": "pynn-network", "title": "Excitatory / inhibitory network"
     "notes": "The dashboard uses the Brian2 CPU backend even though the source notebook filename contains sPyNNaker. Changing size or connection probability does not preserve in-degree or firing-rate balance.",
     "questions": ["How does changing inhibitory weight affect population activity?", "What changes when size or connectivity probability increases?"]})
 
+# New teaching extensions keep their source and assumptions distinct from the
+# original static-weight notebook benchmark.
+BALANCED_FOUNDATION = {"authors": "Vogels T.P., Abbott L.F.", "year": 2005,
+    "title": "Signal propagation and logic gating in networks of integrate-and-fire neurons",
+    "venue": "Journal of Neuroscience 25:10786–10795", "url": "https://doi.org/10.1523/JNEUROSCI.3508-05.2005",
+    "role": "Network-family foundation; the dashboard variants are new teaching extensions"}
+PLASTICITY_COMMON = {
+    "family": "network", "status": "dashboard", "backend": "Brian2 · COBA teaching extension",
+    "source": REPO + "docs/balanced-plasticity.md", "source_label": "Experiment guide",
+    "code": REPO + "dashboard/cnt_dashboard/balanced_plasticity.py",
+    "default_dt": .1,
+}
+PLASTICITY_SCOPE = ("A scaled teaching extension of CNT's Vogels–Abbott-derived conductance-based network. "
+    "The original static-weight benchmark remains a separate experiment. "
+    "Choose stationary independent Poisson background, a brief initial kick, or no external drive. "
+    "Stationary background is unstructured input; activity after the kick may persist or decay. "
+    "Changing network size or plasticity does not guarantee an excitation/inhibition balance. ")
+entries.append({**PLASTICITY_COMMON, "id": "balance-stp",
+    "title": "Vogels–Abbott · short-term dynamics",
+    "description": "Explore depression and facilitation of recurrent excitatory synapses with a Tsodyks–Markram rule. Follow synaptic resource availability, release utilization, effective transmission and population activity during integration.",
+    "route": {"section": "spiking", "lesson": "balance-stp"},
+    "equation": "dx/dt = (1 − x) / τrec;   du/dt = −u / τfacil\nAt a presynaptic arrival: u ← u + U(1 − u); r ← u x; x ← x − r; gE ← gE + w r.\nInitially x = 1 and u = 0. For τfacil = 0, use u = U at each arrival.",
+    "notes": PLASTICITY_SCOPE + "Short-term dynamics act on E→E and E→I connections; inhibitory and background synapses stay fixed. Structural weight w stays fixed while release changes. The first resting response is U × w, with no amplitude normalization. Traces distinguish the last delivered release from the predicted response to a new spike.",
+    "parameters": [
+        {"symbol": "U", "meaning": "Utilization increment at a spike; default 0.2", "unit": "1"},
+        {"symbol": "τrec", "meaning": "Resource recovery time; default 200", "unit": "ms"},
+        {"symbol": "τfacil", "meaning": "Facilitation decay time; default 100; zero selects depression only", "unit": "ms"},
+        {"symbol": "x", "meaning": "Available synaptic resource fraction", "unit": "1"},
+        {"symbol": "u", "meaning": "Release utilization state", "unit": "1"},
+        {"symbol": "w", "meaning": "Fixed maximum excitatory amplitude; default 0.004", "unit": "μS"},
+        {"symbol": "r", "meaning": "Released resource fraction at an arrival", "unit": "1"},
+    ],
+    "questions": ["How does τrec change recovery after a burst?", "How does setting τfacil to zero change transmission during repeated spikes?", "Does activity persist after the external kick ends, and how does that compare with a static-synapse control?"],
+    "references": [BALANCED_FOUNDATION, {"authors": "Tsodyks M., Pawelzik K., Markram H.", "year": 1998,
+        "title": "Neural networks with dynamic synapses", "venue": "Neural Computation 10(4):821–835",
+        "url": "https://doi.org/10.1162/089976698300017502", "role": "Short-term synaptic dynamics"},
+        {"authors": "Brian 2 documentation", "year": "2.10.1", "title": "COBA network with synaptic depression and facilitation",
+         "venue": "Stimberg et al. example_1_COBA", "url": "https://brian2.readthedocs.io/en/2.10.1/examples/frompapers.Stimberg_et_al_2018.example_1_COBA.html", "role": "Event-based implementation convention"}]})
+entries.append({**PLASTICITY_COMMON, "id": "balance-stdp",
+    "title": "Vogels–Abbott · long-term STDP",
+    "description": "Investigate how spike timing during ongoing network activity changes recurrent E→E synaptic weights. Inspect sampled weight trajectories, statistics over all plastic synapses, initial/final distributions and population firing.",
+    "route": {"section": "spiking", "lesson": "balance-stdp"},
+    "equation": "dApre/dt = −Apre / τ+;   dApost/dt = −Apost / τ−\nPre arrival: gE ← gE + w; Apre ← Apre + η wmax; w ← clip(w + Apost, 0, wmax).\nPost spike: Apost ← Apost − η wmax ρ τ+/τ−; w ← clip(w + Apre, 0, wmax).",
+    "notes": PLASTICITY_SCOPE + "Additive all-to-all spike-pair STDP acts only on E→E synapses. Inhibitory, E→I and background weights remain fixed. Presynaptic timing is measured at delayed synaptic arrival; postsynaptic timing is measured at the soma. Long-term identifies the persistent weight-update rule, not an accelerated biological time scale or guaranteed learning outcome. Compare the same seed and background with a static control; inspect saturation as well as mean weight.",
+    "parameters": [
+        {"symbol": "η", "meaning": "Learning increment relative to wmax; default 0.005", "unit": "1"},
+        {"symbol": "τ+", "meaning": "Presynaptic trace decay; default 20", "unit": "ms"},
+        {"symbol": "τ−", "meaning": "Postsynaptic trace decay; default 20", "unit": "ms"},
+        {"symbol": "ρ", "meaning": "Depression/potentiation window-area ratio; default 1.05", "unit": "1"},
+        {"symbol": "wmax", "meaning": "Upper bound on each plastic weight; default 0.012", "unit": "μS"},
+        {"symbol": "w(0)", "meaning": "Initial excitatory weight; default 0.004", "unit": "μS"},
+        {"symbol": "duration", "meaning": "Actual simulated duration, independently of wall-clock runtime", "unit": "s"},
+    ],
+    "questions": ["How do firing rates and weight distributions coevolve under stationary background?", "How does the depression/potentiation ratio affect weight drift and saturation?", "Does a zero learning rate reproduce the matched static control?"],
+    "references": [BALANCED_FOUNDATION, {"authors": "Song S., Miller K.D., Abbott L.F.", "year": 2000,
+        "title": "Competitive Hebbian learning through spike-timing-dependent synaptic plasticity",
+        "venue": "Nature Neuroscience 3:919–926", "url": "https://doi.org/10.1038/78829", "role": "Long-term spike-pair plasticity"},
+        {"authors": "Brian 2 documentation", "year": "2.10.1", "title": "Spike-timing-dependent plasticity example",
+         "venue": "STDP example", "url": "https://brian2.readthedocs.io/en/2.10.1/examples/synapses.STDP.html", "role": "Trace-based implementation convention"}]})
+
 # Native PyNN names come from the same discovery function as the comparison page.
 import pyNN.brian2 as pynn
 for name in pynn_cell_models():

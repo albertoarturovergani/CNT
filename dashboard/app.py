@@ -23,7 +23,8 @@ from cnt_dashboard.references import model_references
 from cnt_dashboard.experiment_pages import render_single, render_network, voltage_checkboxes
 from cnt_dashboard.notebook_catalogue import SINGLE_LABELS, NETWORK_LABELS
 from cnt_dashboard.notebook_pages import render_notebook
-from cnt_dashboard.navigation import parse_route, apply_route
+from cnt_dashboard.navigation import parse_route, apply_route, PLASTICITY_ROUTES
+from cnt_dashboard.plasticity_pages import render_plasticity
 from cnt_dashboard.live_view import live_callback
 
 REPO = "https://github.com/albertoarturovergani/CNT/blob/main/"
@@ -294,9 +295,12 @@ with population_tab:
 
 
 with spiking_network_tab:
-    network_page = st.selectbox("Network experiment", [*NETWORK_LABELS, "PyNN E/I benchmark"], index=None, key="spiking-network-page")
+    plasticity_labels = {label: route for route, label in PLASTICITY_ROUTES.items()}
+    network_page = st.selectbox("Network experiment", [*NETWORK_LABELS, "PyNN E/I benchmark", *plasticity_labels], index=None, key="spiking-network-page")
     if network_page == "PyNN E/I benchmark":
         render_network()
+    elif network_page in plasticity_labels:
+        render_plasticity("stp" if plasticity_labels[network_page] == "balance-stp" else "stdp")
     else:
         render_notebook(NETWORK_LABELS[network_page])
 

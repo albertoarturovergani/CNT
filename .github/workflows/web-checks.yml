@@ -67,7 +67,10 @@ jobs:
         run: python -m pip install -r dashboard/requirements-lock.txt 'pytest>=8,<10'
       - name: Verify numerical and progressive execution
         working-directory: dashboard
-        run: python -m pytest -q tests/test_simulations.py tests/test_progressive.py
+        run: >-
+          python -m pytest -q
+          tests/test_simulations.py tests/test_progressive.py
+          tests/test_balanced_plasticity.py tests/test_plasticity_app.py
 
   container:
     runs-on: ubuntu-latest
