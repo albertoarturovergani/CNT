@@ -6,6 +6,25 @@ and download traces and the configuration needed to repeat an experiment. The Sp
 pages translate CNT's introductory notebooks into interactive experiments and link
 hardware-only lessons to their original SpiNNaker versions.
 
+## Online access and progressive plots
+
+The CNT [web portal source](../site/) provides the model catalogue and links to
+notebooks and the hosted dashboard. Follow the [deployment guide](../docs/web-deployment.md)
+to publish the portal with GitHub Pages and run this application on a Python host.
+The portable container preserves the `launch.py` initialization and installs the
+tested versions in [`requirements-lock.txt`](requirements-lock.txt).
+
+The single-neuron explorer and PyNN E/I benchmark offer progressive plots during
+integration. These previews are bounded for display; completed-run downloads retain
+the full recording. Changing parameters starts a new experiment when submitted.
+The speed of a progressive run depends on the selected model and the host.
+
+Portal links can select a lesson and model, for example
+`?section=spiking&lesson=cell&model=lif` or
+`?section=large-scale&lesson=node&model=JansenRit`.
+Only recognized routes and model names are applied. Direct links never launch a
+simulation automatically.
+
 ## Start the full tutorial
 
 The [step-by-step usage guide](../docs/quickstart.md) covers installation, opening

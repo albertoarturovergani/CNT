@@ -1,0 +1,18 @@
+# Only the dashboard and its license are needed in the image. In particular,
+# notebook output data and Git history never enter the Docker build context.
+**
+!Dockerfile
+!.dockerignore
+!LICENSE
+!dashboard/
+!dashboard/**
+dashboard/.venv/
+dashboard/venv/
+dashboard/.pytest_cache/
+dashboard/**/__pycache__/
+dashboard/**/*.py[cod]
+dashboard/.streamlit/secrets.toml
+dashboard/**/.env
+dashboard/**/.env.*
+dashboard/tests/
+dashboard/requirements-dev.txt

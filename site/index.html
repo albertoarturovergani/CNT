@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Explore the Computational Neuroscience Tutorial: neuron models, spiking networks and population dynamics, with source notebooks and an interactive Python laboratory.">
+  <title>CNT · Computational Neuroscience Tutorial</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalogue">Skip to the model catalogue</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="CNT home"><span class="brand-mark">CNT<span></span></span><span class="brand-label">Computational<br>Neuroscience Tutorial</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#catalogue">Explore models</a>
+      <a href="#pathways">Learning paths</a>
+      <a href="#access">Use the lab</a>
+      <a class="repo-link" href="https://github.com/albertoarturovergani/CNT">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero page-width" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">An open teaching laboratory</p>
+        <h1 id="hero-title">From a single neuron<br>to collective <em>dynamics.</em></h1>
+        <p class="hero-intro">Explore the models. Understand their assumptions. Change a parameter and investigate what the equations do.</p>
+        <div class="hero-actions"><a class="button primary" href="#catalogue">Explore models &amp; lessons</a><a class="text-link" href="#access">Open the laboratory</a></div>
+        <p class="hero-footnote">Source notebooks, model equations and reproducible experiments in one tutorial.</p>
+      </div>
+      <div class="scale-study" aria-label="Three modeling scales, schematic">
+        <div class="study-heading"><span>Choose your scale</span><span class="micro-label">SCHEMATIC</span></div>
+        <a class="scale-row" href="#catalogue" data-family-shortcut="cell">
+          <svg class="scale-symbol" viewBox="0 0 170 80" aria-hidden="true"><path d="M8 40h45m65 0h44M65 19 43 7m22 54L43 73M65 24 31 19m34 36L31 61"/><circle cx="86" cy="40" r="24"/><path class="accent-stroke" d="M75 41h7l5-12 5 24 5-12h6"/></svg>
+          <span><strong>One neuron</strong><small>Membrane, current, spikes</small></span><span class="scale-open" aria-hidden="true">+</span>
+        </a>
+        <a class="scale-row" href="#catalogue" data-family-shortcut="network">
+          <svg class="scale-symbol" viewBox="0 0 170 80" aria-hidden="true"><path d="m30 20 50 42 57-40M30 20h107M30 20l5 43 45-1 48 2 9-42M80 62 81 15m-46 48 46-48 47 49"/><circle cx="30" cy="20" r="7"/><circle class="accent-fill" cx="81" cy="15" r="7"/><circle cx="137" cy="22" r="7"/><circle cx="35" cy="63" r="7"/><circle cx="80" cy="62" r="7"/><circle class="accent-fill" cx="128" cy="64" r="7"/></svg>
+          <span><strong>A spiking network</strong><small>Connectivity, excitation, inhibition</small></span><span class="scale-open" aria-hidden="true">+</span>
+        </a>
+        <a class="scale-row" href="#catalogue" data-family-shortcut="population">
+          <svg class="scale-symbol" viewBox="0 0 170 80" aria-hidden="true"><ellipse cx="59" cy="40" rx="33" ry="25"/><ellipse cx="111" cy="40" rx="33" ry="25"/><path d="M61 21q28-24 47 0M108 59Q81 83 61 59"/><text x="52" y="46">E</text><text x="108" y="46">I</text></svg>
+          <span><strong>A population</strong><small>Neural masses, mean fields, oscillators</small></span><span class="scale-open" aria-hidden="true">+</span>
+        </a>
+        <p class="study-caption">Different descriptions of neural dynamics.<br>Each model carries its own variables, units and scope.</p>
+      </div>
+    </section>
+
+    <section id="catalogue" class="catalogue-section" aria-labelledby="catalogue-title">
+      <div class="page-width">
+        <div class="section-heading"><div><p class="eyebrow">The model explorer</p><h2 id="catalogue-title">Find your next experiment.</h2></div><p class="section-intro">Inspect a model or lesson, follow its sources, then open the corresponding experiment.</p></div>
+        <div class="catalogue-toolbar">
+          <div class="search-field"><label for="search">Search the catalogue</label><input id="search" type="search" placeholder="Try Hodgkin, Jansen, STDP…" autocomplete="off"></div>
+          <div class="status-field"><label for="status-filter">Availability</label><select id="status-filter"><option value="all">All entries</option><option value="dashboard">Dashboard implemented</option><option value="notebook">Notebook / hardware</option><option value="planned">Planned integration</option></select></div>
+        </div>
+        <div class="family-filters" role="group" aria-label="Filter by modeling scale">
+          <button type="button" class="filter active" data-family="all" aria-pressed="true">All scales</button>
+          <button type="button" class="filter" data-family="cell" aria-pressed="false">Single neurons</button>
+          <button type="button" class="filter" data-family="network" aria-pressed="false">Spiking networks</button>
+          <button type="button" class="filter" data-family="population" aria-pressed="false">Population dynamics</button>
+          <button type="button" class="filter" data-family="course" aria-pressed="false">Course notebooks</button>
+        </div>
+        <div class="catalogue-layout">
+          <div class="catalogue-list-wrap"><div class="list-heading"><span id="result-count" aria-live="polite">Loading catalogue…</span><button type="button" id="clear-filters" class="clear-filters" hidden>Clear filters</button></div><div id="model-list" class="model-list" aria-label="Models and lessons"></div></div>
+          <article id="model-detail" class="model-detail" aria-labelledby="detail-title"><p class="loading-message">Loading model notes…</p></article>
+        </div>
+        <p class="catalogue-caption">“Dashboard implemented” describes the Python application. Online access is shown separately below. TVB entries reflect the documented catalogue; the dashboard discovers the models in its installed TVB version.</p>
+        <noscript><p class="notice">The catalogue needs JavaScript. You can read the complete <a href="https://github.com/albertoarturovergani/CNT/blob/main/dashboard/README.md">dashboard model guide</a> and <a href="https://github.com/albertoarturovergani/CNT#content">course notebook index</a> on GitHub.</p></noscript>
+      </div>
+    </section>
+
+    <section id="pathways" class="pathways page-width" aria-labelledby="pathways-title">
+      <div class="section-heading"><div><p class="eyebrow">Follow a question</p><h2 id="pathways-title">Three ways into the tutorial.</h2></div><p class="section-intro">Keep the experiment small, change one assumption, and compare what you can explain.</p></div>
+      <div class="pathway-row"><div><h3>When does a neuron fire?</h3><p>Start with passive membrane dynamics, then explore threshold, adaptation and conductance-based spike generation.</p></div><div class="pathway-links"><button type="button" data-select-model="lif">Leaky integrate-and-fire</button><button type="button" data-select-model="adex">Adaptation with AdEx</button><button type="button" data-select-model="hh">Hodgkin–Huxley</button></div></div>
+      <div class="pathway-row"><div><h3>What changes when neurons connect?</h3><p>Follow activity through a two-cell circuit, a diverging network and a network with excitatory and inhibitory populations.</p></div><div class="pathway-links"><button type="button" data-select-model="single_clique">Single clique</button><button type="button" data-select-model="diverging">Diverging network</button><button type="button" data-select-model="pynn-network">E/I network</button></div></div>
+      <div class="pathway-row"><div><h3>How can a population be described?</h3><p>Compare a linear baseline, interacting population activities and a cortical-column model. Inspect every variable in its own units.</p></div><div class="pathway-links"><button type="button" data-select-model="tvb-Linear">Linear dynamics</button><button type="button" data-select-model="tvb-WilsonCowan">Wilson–Cowan</button><button type="button" data-select-model="tvb-JansenRit">Jansen–Rit</button></div></div>
+    </section>
+
+    <section id="access" class="access-section" aria-labelledby="access-title"><div class="page-width access-grid">
+      <div><p class="eyebrow">Make it an experiment</p><h2 id="access-title">Open the laboratory.</h2><p>The laboratory brings together editable parameters, model equations, trajectories and data exports. Simulations run in its Python environment.</p><div id="access-status" class="access-status" aria-live="polite"><span class="status-dot pending"></span><span>Checking dashboard configuration…</span></div><div id="access-actions" class="access-actions"></div></div>
+      <div class="reproducibility"><p class="micro-label">A USEFUL EXPERIMENT LEAVES A RECORD</p><ol><li><strong>Set the question.</strong><span>Choose an observable and a parameter to vary.</span></li><li><strong>Keep the configuration.</strong><span>Record units, integration step, duration and seed when applicable.</span></li><li><strong>Inspect and export.</strong><span>Save traces and the configuration to repeat the run.</span></li></ol><a href="https://github.com/albertoarturovergani/CNT/blob/main/docs/quickstart.md#use-the-dashboard">Read the dashboard usage guide</a></div>
+    </div></section>
+  </main>
+  <footer class="page-width site-footer"><div><a class="footer-brand" href="#top">CNT</a><p>Computational Neuroscience Tutorial<br>Alberto Arturo Vergani</p></div><div class="footer-links"><a href="https://github.com/albertoarturovergani/CNT">Source repository</a><a href="https://github.com/albertoarturovergani/CNT/blob/main/docs/quickstart.md">Student quick start</a><a href="https://github.com/albertoarturovergani/CNT/blob/main/LICENSE">GPL-3.0</a></div><p class="footer-note">Read the equations.<br>Run the experiment.<br>Question the result.</p></footer>
+</body>
+</html>

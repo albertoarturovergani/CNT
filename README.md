@@ -33,6 +33,23 @@ Spiking lessons also include Single clique, a
 Decaying, Diverging, Small World and the 4000-cell Brian2 COBA benchmark. SpiNNaker-only
 models and the original STDP experiment are linked to their source notebooks.
 
+## Web laboratory
+
+The [`site/`](site/) portal provides a searchable model catalogue, learning paths,
+implementation status and links to the source notebooks. Its dashboard links use
+the deployed Python application's address from `site/config.json`; they remain
+unavailable until an actual host address is configured. GitHub Pages serves the
+portal, while a Python service executes the existing Brian2, PyNN and TVB models.
+
+The dashboard supports direct links to lessons and models. Optional progressive
+plots in the single-neuron explorer and PyNN E/I benchmark show samples during
+integration. Final downloads retain the complete original recording; the preview
+does not impose a biological-time-to-wall-clock-time guarantee.
+
+See [web deployment](docs/web-deployment.md) for the GitHub Pages workflow, the
+portable Docker image, the optional Render configuration and the tested dependency
+lock. Existing local and notebook workflows remain available below.
+
 ## Student quick start: run locally
 
 The tutorial can run on a student's computer with Python 3.11 or 3.12. The root

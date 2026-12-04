@@ -1,0 +1,21 @@
+# Optional Python host. Creating a Blueprint is a separate account action.
+# This free configuration is a small demo, not a validated classroom capacity.
+services:
+  - type: web
+    name: cnt-dashboard
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "10000"
+    buildFilter:
+      paths:
+        - dashboard/**
+        - Dockerfile
+        - .dockerignore
+        - render.yaml
