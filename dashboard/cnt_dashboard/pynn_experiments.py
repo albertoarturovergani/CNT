@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass
 from importlib.metadata import version
 import numpy as np
 from .cells import BRIAN_LOCK, numpy_codegen
+from .progressive import integration_chunks, preview_indices, spike_preview
+from .timebase import integer_step_count
 
 SOURCE_COMMIT = "1602edba2c021ceeff72e0d9e856c94678cf3b1c"
 SINGLE_NOTEBOOK = "notebooks/intro/eg_single-cell.ipynb"
@@ -64,8 +66,7 @@ class NetworkConfig:
 def _validate_time(duration, dt):
     if not np.isfinite([duration, dt]).all() or not 0 < dt <= 1 or not 10 <= duration <= 2000:
         raise ValueError("Use duration 10–2000 ms and dt in (0, 1] ms.")
-    if not np.isclose(duration / dt, round(duration / dt)):
-        raise ValueError("Duration must be a multiple of dt.")
+    return integer_step_count(duration, dt)
 
 
 def _cell_parameters(defaults, overrides):
@@ -129,8 +130,12 @@ def simulate_single(config=SingleConfig(), overrides=None):
             sim.end()
 
 
-def simulate_network(config=NetworkConfig(), overrides=None, *, record_analog_cells=None):
-    _validate_time(config.duration_ms, config.dt_ms)
+def simulate_network(config=NetworkConfig(), overrides=None, *, record_analog_cells=None,
+                     on_update=None, max_updates=20):
+    total_steps = _validate_time(config.duration_ms, config.dt_ms)
+    if on_update is not None and not callable(on_update):
+        raise ValueError("Progress callback must be callable.")
+    chunks = integration_chunks(config.duration_ms, config.dt_ms, max_updates) if on_update is not None else None
     if not np.isfinite(list(asdict(config).values())).all():
         raise ValueError("Network parameters must be finite.")
     max_cells = 5000 if record_analog_cells is not None else 3000
@@ -197,7 +202,33 @@ def simulate_network(config=NetworkConfig(), overrides=None, *, record_analog_ce
                     for targets in projection._brian2_synapses.values():
                         for synapse in targets.values():
                             synapse.active = False
-            sim.run(config.duration_ms)
+            if on_update is None:
+                sim.run(total_steps * config.dt_ms)
+            else:
+                completed = 0
+                for steps in chunks:
+                    sim.run(steps * config.dt_ms)
+                    completed += steps
+                    preview = {}
+                    for name, pop in pops.items():
+                        segment = pop.get_data("spikes").segments[0]
+                        raster = spike_preview([np.asarray(train.rescale("ms").magnitude)
+                                                for train in segment.spiketrains])
+                        preview[name] = {"raster": raster, "cell_count": len(pop)}
+                        if name != "thalamus":
+                            # This backend records at Brian2's end-of-step slot.
+                            # Reading PyNN get_data('v') during a run re-evaluates
+                            # its lazy random initial value on every call (0.13),
+                            # changing the eventual exported time-zero sample.
+                            # A read-only native monitor view avoids that side
+                            # effect and copies only the first recorded channel.
+                            monitor = pop.recorder._devices["v"]
+                            indices = preview_indices(len(monitor.t))
+                            preview[name]["time_ms"] = (np.asarray(monitor.t / b.ms)[indices] + config.dt_ms).copy()
+                            preview[name]["voltage_mV"] = np.asarray(monitor.v[0] / b.mV)[indices].copy()
+                    on_update({"fraction": completed / total_steps,
+                        "elapsed_ms": completed * config.dt_ms, "duration_ms": config.duration_ms,
+                        "populations": preview})
             connectivity = {}
             for name, projection in projections.items():
                 # PyNN/Brian2 0.13 can return scalar attributes for a single

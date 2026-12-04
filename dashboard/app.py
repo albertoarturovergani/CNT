@@ -3,8 +3,10 @@
 import csv
 import io
 import json
+import os
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
@@ -21,17 +23,30 @@ from cnt_dashboard.references import model_references
 from cnt_dashboard.experiment_pages import render_single, render_network, voltage_checkboxes
 from cnt_dashboard.notebook_catalogue import SINGLE_LABELS, NETWORK_LABELS
 from cnt_dashboard.notebook_pages import render_notebook
+from cnt_dashboard.navigation import parse_route, apply_route
+from cnt_dashboard.live_view import live_callback
 
 REPO = "https://github.com/albertoarturovergani/CNT/blob/main/"
 st.set_page_config(page_title="CNT · Neural model laboratory", page_icon="🧠", layout="wide")
 st.title("Neural model laboratory")
 st.caption("COMPUTATIONAL NEUROSCIENCE TUTORIAL · Cells, populations and networks")
 st.write("Change an input or a parameter, run the model, and inspect the resulting dynamics.")
-spiking_tab, large_scale_tab = st.tabs(["Spiking", "Large Scale"])
+portal_url = os.environ.get("CNT_PORTAL_URL", "").strip()
+if urlsplit(portal_url).scheme in {"https", "http"} and urlsplit(portal_url).netloc:
+    st.sidebar.link_button("CNT tutorial website", portal_url)
+st.sidebar.markdown("[Source code and notebooks](https://github.com/albertoarturovergani/CNT)")
+route = parse_route(st.query_params)
+route_changed = apply_route(route, st.session_state)
+st.session_state.setdefault("single-cell-page", "Model explorer")
+st.session_state.setdefault("cell-model", next(iter(CELLS)))
+st.session_state.setdefault("spiking-network-page", next(iter(NETWORK_LABELS)))
+spiking_tab, large_scale_tab = st.tabs(["Spiking", "Large Scale"], default=route["section"])
 with spiking_tab:
-    single_cell_tab, spiking_network_tab = st.tabs(["Single cell", "Network"])
+    single_cell_tab, spiking_network_tab = st.tabs(["Single cell", "Network"],
+        default=route["tab"] if route["section"] == "Spiking" else "Single cell")
 with large_scale_tab:
-    population_tab, large_network_tab = st.tabs(["Single node", "Network"])
+    population_tab, large_network_tab = st.tabs(["Single node", "Network"],
+        default=route["tab"] if route["section"] == "Large Scale" else "Single node")
 
 
 @st.cache_data(show_spinner=False)
@@ -95,16 +110,18 @@ def downloads(result, population=False):
 
 
 with single_cell_tab:
-    cell_page = st.radio("Single-cell experiment", ["Model explorer", "PyNN notebook", *SINGLE_LABELS], horizontal=True, key="single-cell-page")
+    cell_page = st.radio("Single-cell experiment", ["Model explorer", "PyNN notebook", *SINGLE_LABELS], index=None,
+                        horizontal=True, key="single-cell-page")
     if cell_page == "PyNN notebook":
         render_single()
     elif cell_page in SINGLE_LABELS:
         render_notebook(SINGLE_LABELS[cell_page])
     else:
         controls, output = st.columns([1, 2], gap="large")
+        live_output = output.empty()
         with controls:
             cell_id = st.selectbox("Neuron model", list(CELLS), format_func=lambda k: CELLS[k].label,
-                                   key="cell-model")
+                                   index=None, key="cell-model")
             spec = CELLS[cell_id]
             st.write(spec.description)
             for path in spec.notebooks:
@@ -121,11 +138,14 @@ with single_cell_tab:
                 with st.expander("Model parameters"):
                     params = {name: st.number_input(f"{name} [{p.unit}]", value=float(p.default),
                               format="%.5f", key=f"param-{cell_id}-{name}") for name, p in spec.parameters.items()}
+                live = st.checkbox("Show traces during integration", value=True, key=f"live-cell-{cell_id}",
+                    help="Shows a sampled preview while the same simulation advances. Full recordings and exports are preserved.")
                 submitted = st.form_submit_button("Run single neuron", type="primary")
             if submitted:
                 try:
                     with st.spinner("Integrating one neuron with Brian2…"):
-                        result = simulate_cell(cell_id, Protocol(duration, dt, start, stop, amp, waveform, frequency), params)
+                        result = simulate_cell(cell_id, Protocol(duration, dt, start, stop, amp, waveform, frequency), params,
+                            on_update=live_callback(live_output, "cell") if live else None)
                     st.session_state["cell-result"] = (cell_id, result)
                 except Exception as error:
                     st.session_state.pop("cell-result", None)
@@ -133,6 +153,8 @@ with single_cell_tab:
                     if "signal only works in main thread" in detail:
                         detail = "Launch the dashboard with 'python launch.py' to initialize Brian2 on the main thread."
                     st.error(f"Simulation did not complete: {detail}")
+                finally:
+                    live_output.empty()
         with output:
             model_notes(cell_id)
             saved = st.session_state.get("cell-result")
@@ -183,11 +205,13 @@ with population_tab:
              "Local population interactions defined inside the selected model remain active.")
     try:
         model_names = populations.available_models()
+        if route_changed and route["section"] == "Large Scale" and route["lesson"] == "node" and route["model"] in model_names:
+            st.session_state["population-model"] = route["model"]
+        st.session_state.setdefault("population-model", "Generic2dOscillator" if "Generic2dOscillator" in model_names else model_names[0])
         pop_controls, pop_output = st.columns([1, 2], gap="large")
         with pop_controls:
             pop_name = st.selectbox("TVB core model", model_names,
-                index=model_names.index("Generic2dOscillator") if "Generic2dOscillator" in model_names else 0,
-                key="population-model")
+                index=None, key="population-model")
             meta = tvb_metadata(pop_name)
             st.caption(f"TVB {meta['version']} · {len(model_names)} registered core models · {meta['modes']} mode(s)")
             with st.expander("Model description and source"):
@@ -270,7 +294,7 @@ with population_tab:
 
 
 with spiking_network_tab:
-    network_page = st.selectbox("Network experiment", [*NETWORK_LABELS, "PyNN E/I benchmark"], key="spiking-network-page")
+    network_page = st.selectbox("Network experiment", [*NETWORK_LABELS, "PyNN E/I benchmark"], index=None, key="spiking-network-page")
     if network_page == "PyNN E/I benchmark":
         render_network()
     else:

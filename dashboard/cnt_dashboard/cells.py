@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from threading import RLock
 import numpy as np
 from .protocols import Protocol
+from .progressive import integration_chunks, preview_indices
 
 BRIAN_LOCK = RLock()
 
@@ -88,13 +89,20 @@ PENDING_CELLS = [
 ]
 
 
-def simulate_cell(model_id: str, protocol: Protocol, overrides=None):
-    """Return raw state samples and detected spike times, with an exportable configuration."""
+def simulate_cell(model_id: str, protocol: Protocol, overrides=None, *, on_update=None, max_updates=20):
+    """Return full recordings, optionally reporting actual partial integration states.
+
+    ``on_update`` runs synchronously on the caller's thread, while the simulator
+    lock is held. Preview traces are bounded; final recordings are unchanged.
+    """
     import brian2 as b
     if model_id not in CELLS:
         raise ValueError("Unknown cell model.")
     spec = CELLS[model_id]
     times, drive = protocol.samples()
+    if on_update is not None and not callable(on_update):
+        raise ValueError("Progress callback must be callable.")
+    chunks = integration_chunks(protocol.duration_ms, protocol.dt_ms, max_updates) if on_update is not None else None
     if protocol.dt_ms > spec.dt_ms:
         raise ValueError(f"Use dt <= {spec.dt_ms} ms for this model.")
     values = {name: p.default for name, p in spec.parameters.items()}
@@ -170,7 +178,21 @@ def simulate_cell(model_id: str, protocol: Protocol, overrides=None):
         monitor = b.StateMonitor(group, states, record=True, clock=clock)
         spikes = b.SpikeMonitor(group)
         network = b.Network(group, monitor, spikes)
-        network.run(protocol.duration_ms * b.ms, namespace={})
+        if on_update is None:
+            network.run(len(times) * protocol.dt_ms * b.ms, namespace={})
+        else:
+            completed = 0
+            for steps in chunks:
+                network.run(steps * protocol.dt_ms * b.ms, namespace={})
+                completed += steps
+                indices = preview_indices(len(monitor.t))
+                spike_indices = preview_indices(len(spikes.t), 5000)
+                scale = b.mV if units["v"] == "mV" else 1
+                on_update({"fraction": completed / len(times), "elapsed_ms": completed * protocol.dt_ms,
+                    "duration_ms": protocol.duration_ms, "time_ms": np.asarray(monitor.t / b.ms)[indices].copy(),
+                    "voltage": np.asarray(monitor.v[0] / scale)[indices].copy(), "voltage_unit": units["v"],
+                    "spikes_ms": np.asarray(spikes.t / b.ms)[spike_indices].copy(),
+                    "spike_count": len(spikes.t)})
         output = {}
         for state in states:
             scale = getattr(b, units[state]) if units[state] in {"mV", "pA"} else 1

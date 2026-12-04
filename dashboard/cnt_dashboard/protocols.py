@@ -2,6 +2,7 @@
 
 from dataclasses import asdict, dataclass
 import numpy as np
+from .timebase import integer_step_count
 
 
 @dataclass(frozen=True)
@@ -27,13 +28,13 @@ class Protocol:
             raise ValueError("Unknown stimulus waveform.")
         if self.frequency_hz < 0:
             raise ValueError("Frequency must be nonnegative.")
-        steps = self.duration_ms / self.dt_ms
-        if not np.isclose(steps, round(steps)) or steps > 200_000:
+        steps = integer_step_count(self.duration_ms, self.dt_ms)
+        if steps > 200_000:
             raise ValueError("Duration must be a multiple of dt, with at most 200000 steps.")
 
     def samples(self):
         self.validate()
-        times = np.arange(round(self.duration_ms / self.dt_ms)) * self.dt_ms
+        times = np.arange(integer_step_count(self.duration_ms, self.dt_ms)) * self.dt_ms
         active = (times >= self.start_ms) & (times < self.stop_ms)
         elapsed = times[active] - self.start_ms
         drive = np.zeros(len(times))

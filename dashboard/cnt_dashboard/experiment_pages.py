@@ -9,6 +9,7 @@ from plotly.subplots import make_subplots
 import streamlit as st
 from . import pynn_experiments as experiments
 from .model_notes import VoltageReference, add_voltage_lines
+from .live_view import live_callback
 
 REPO = "https://github.com/albertoarturovergani/CNT/blob/"
 
@@ -175,6 +176,7 @@ def render_network():
                "20 external cells at 100 Hz for the first 50 ms. Explicit seeding makes dashboard reruns reproducible; "
                "individual random connections/spikes may differ from the original notebook.")
     left, right = st.columns([1, 2], gap="large")
+    live_output = right.empty()
     with left:
         with st.form("pynn-network-form"):
             values = {}
@@ -197,14 +199,19 @@ def render_network():
                 values["n_external"] = st.number_input("External Poisson cells", min_value=1, max_value=200, value=20, key="pynn-network-external-n")
                 values["external_weight_uS"] = st.number_input("External weight [uS]", min_value=0., value=.1, step=.01, key="pynn-network-external-w")
             parameters = _parameter_inputs(experiments.NETWORK_PARAMETERS, "pynn-network")
+            live = st.checkbox("Show network activity during integration", value=True, key="live-pynn-network",
+                help="Updates a sampled raster and the first recorded voltage in each E/I population while the simulation advances.")
             run = st.form_submit_button("Run PyNN network", type="primary")
         if run:
             try:
                 with st.spinner("Running the E/I network with PyNN / Brian2…"):
-                    st.session_state["pynn-network-result"] = experiments.simulate_network(experiments.NetworkConfig(**values), parameters)
+                    st.session_state["pynn-network-result"] = experiments.simulate_network(experiments.NetworkConfig(**values), parameters,
+                        on_update=live_callback(live_output, "pynn-network", network=True) if live else None, max_updates=12)
             except Exception as error:
                 st.session_state.pop("pynn-network-result", None)
                 st.error(f"PyNN network did not complete: {error}")
+            finally:
+                live_output.empty()
     with right:
         result = st.session_state.get("pynn-network-result")
         if result is None:
