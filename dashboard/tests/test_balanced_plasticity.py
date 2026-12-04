@@ -9,6 +9,7 @@ from cnt_dashboard.cells import BRIAN_LOCK, numpy_codegen
 from cnt_dashboard.balanced_plasticity import (
     BalancedPlasticityConfig, simulate_balanced_plasticity,
     _synapse_definition, _synapse_namespace, _stp_state,
+    _PruningState, _deactivate_synapses,
 )
 
 
@@ -215,3 +216,126 @@ def test_invalid_or_excessive_runs_are_rejected_before_callbacks(changes):
     with pytest.raises(ValueError):
         simulate_balanced_plasticity(_small_config(**changes), on_update=frames.append)
     assert not frames
+
+
+def test_pruning_warmup_persistence_reset_and_irreversibility():
+    config = _small_config(pruning_enabled=True, pruning_threshold_fraction=.25,
+                           pruning_start_ms=20., pruning_grace_ms=20., pruning_interval_ms=10.)
+    pruning = _PruningState(config, [.004, .004])
+    assert pruning.check(0, [0., 0.]).size == 0
+    assert pruning.check(100, [0., 0.]).size == 0  # Before warmup.
+    assert pruning.check(200, [.001, .001]).size == 0  # Equality is weak.
+    assert pruning.check(300, [.001, .002]).size == 0  # Edge 1 recovers.
+    np.testing.assert_array_equal(pruning.check(400, [.001, .001]), [0])
+    assert pruning.pruned_at_ms[0] == 40.
+    assert pruning.check(500, [.004, .001]).size == 0  # Removed edge cannot return.
+    np.testing.assert_array_equal(pruning.check(600, [.004, .001]), [1])
+    assert not pruning.active.any()
+    np.testing.assert_array_equal(pruning.pruned_at_ms, [40., 60.])
+    assert pruning.check(600, [.001, .001]).size == 0  # Duplicate boundary is ignored.
+    assert pruning.check(650, [.001, .001]).size == 0  # Off-clock observations do nothing.
+    np.testing.assert_array_equal(pruning.arrays()["time_ms"], np.arange(0., 70., 10.))
+
+
+def test_pruned_synapse_ignores_pending_arrivals_and_cannot_relearn():
+    config = _small_config(pruning_enabled=True, delay_ms=10.)
+    with BRIAN_LOCK, numpy_codegen(b):
+        clock = b.Clock(dt=config.dt_ms*b.ms)
+        source = b.SpikeGeneratorGroup(1, [0, 0, 0, 0], np.array([5., 15., 30., 50.])*b.ms, clock=clock)
+        target = b.NeuronGroup(2, "ge : siemens",
+            threshold="timestep(t, dt) == 200 or timestep(t, dt) == 450 or timestep(t, dt) == 650",
+            reset="", clock=clock)
+        model, pre, post = _synapse_definition(config, "stdp")
+        synapse = b.Synapses(source, target, model=model, on_pre=pre, on_post=post,
+                            namespace=_synapse_namespace(b, config), clock=clock)
+        synapse.connect(i=[0, 0], j=[0, 1])
+        synapse.w = config.exc_weight_uS*b.uS
+        synapse.edge_active = 1
+        synapse.delay = config.delay_ms*b.ms
+        synapse.pre.order = -1; synapse.post.order = 1
+        network = b.Network(source, target, synapse)
+        network.run(20*b.ms, namespace={})
+        initial_delivery = np.asarray(target.ge[:]/b.uS).copy()
+        assert np.all(initial_delivery > 0)
+        assert np.all(synapse.Apre[:] > 0*b.siemens)
+        # A spike emitted at 15 ms is still in the delay queue at removal.
+        _deactivate_synapses(synapse, np.array([0]), b)
+        # A merely zero-weight, active control edge is allowed to regrow.
+        synapse.w[1] = 0*b.siemens
+        network.run(50*b.ms, namespace={})
+        assert float(synapse.w[0]/b.uS) == 0.
+        assert float(synapse.Apre[0]/b.uS) == float(synapse.Apost[0]/b.uS) == 0.
+        assert float(target.ge[0]/b.uS) == initial_delivery[0]
+        assert float(synapse.w[1]/b.uS) > 0.
+        assert float(target.ge[1]/b.uS) > initial_delivery[1]
+
+
+def test_pruning_schedule_is_independent_of_history_and_progress_and_preserves_edge_mapping():
+    config = _small_config(duration_ms=150., history_points=4, pruning_enabled=True,
+        pruning_start_ms=10., pruning_grace_ms=10., pruning_interval_ms=10.,
+        pruning_threshold_fraction=.9, stdp_eta=.1, stdp_depression_ratio=5.)
+    sparse_history = simulate_balanced_plasticity(config)
+    frames = []
+    dense_history = simulate_balanced_plasticity(replace(config, history_points=8), on_update=frames.append)
+    _assert_same_network(sparse_history, dense_history)
+    for key in sparse_history["pruning"]:
+        np.testing.assert_array_equal(sparse_history["pruning"][key], dense_history["pruning"][key])
+    prune = sparse_history["pruning"]
+    assert 0 < np.count_nonzero(~prune["final_active"]) < len(prune["final_active"])
+    assert prune["initial_active"].all()
+    np.testing.assert_array_equal(prune["time_ms"], np.arange(0., 160., 10.))
+    assert np.all(np.diff(prune["active_count"]) <= 0)
+    assert prune["pruned_count"][-1] == np.count_nonzero(~prune["final_active"])
+    assert np.all(sparse_history["connectivity"]["exc2exc"][~prune["final_active"], 3] == 0.)
+    assert np.isfinite(prune["pruned_at_ms"][~prune["final_active"]]).all()
+    assert np.isnan(prune["pruned_at_ms"][prune["final_active"]]).all()
+    assert sparse_history["active_connection_counts"]["exc2exc"] == prune["active_count"][-1]
+    assert sparse_history["connection_counts"]["exc2exc"] == len(prune["final_active"])
+    history = dense_history["plasticity"]
+    np.testing.assert_array_equal(history["active_count"]+history["pruned_count"], history["synapse_count"])
+    assert frames[-1]["pruning"]["pruned_count"][-1] == prune["pruned_count"][-1]
+    json.dumps(dense_history["configuration"], allow_nan=False)
+    control = simulate_balanced_plasticity(replace(config, pruning_enabled=False))
+    for name in control["connectivity"]:
+        np.testing.assert_array_equal(control["connectivity"][name][:, :3], sparse_history["connectivity"][name][:, :3])
+    np.testing.assert_array_equal(control["background_event_counts"], sparse_history["background_event_counts"])
+
+
+def test_enabling_nontriggered_pruning_preserves_legacy_network_results():
+    config = _small_config(pruning_threshold_fraction=0., stdp_eta=0.)
+    old = simulate_balanced_plasticity(config)
+    enabled = simulate_balanced_plasticity(replace(config, pruning_enabled=True,
+        pruning_start_ms=0., pruning_grace_ms=0., pruning_interval_ms=10.))
+    _assert_same_network(old, enabled)
+    assert enabled["pruning"]["final_active"].all()
+    assert old["pruning"]["final_active"].all()
+    np.testing.assert_array_equal(old["pruning"]["time_ms"], [0., config.duration_ms])
+
+
+@pytest.mark.parametrize("duration", [50., 55.])
+def test_pruning_final_boundary_and_empty_graph(duration):
+    config = _small_config(duration_ms=duration, history_points=2, pruning_enabled=True,
+        pruning_threshold_fraction=1., pruning_start_ms=0., pruning_grace_ms=40.,
+        pruning_interval_ms=10., stdp_eta=0., background_mode="none", exc_weight_uS=.0007)
+    result = simulate_balanced_plasticity(config)
+    pruning = result["pruning"]
+    assert not pruning["final_active"].any()
+    assert np.all(pruning["pruned_at_ms"] == 50.)
+    assert pruning["time_ms"][-1] == duration
+    assert result["plasticity"]["pruned_count"][-1] == len(pruning["final_active"])
+    empty = simulate_balanced_plasticity(replace(config, probability=0.))
+    assert empty["pruning"]["final_active"].size == 0
+    assert not empty["pruning"]["active_count"].any()
+
+
+@pytest.mark.parametrize("changes", [
+    {"pruning_enabled": 1}, {"mode": "stp"}, {"mode": "static"},
+    {"pruning_threshold_fraction": -0.01}, {"pruning_threshold_fraction": 1.01},
+    {"pruning_start_ms": -1.}, {"pruning_start_ms": .01},
+    {"pruning_grace_ms": -1.}, {"pruning_grace_ms": .01},
+    {"pruning_interval_ms": 0.}, {"pruning_interval_ms": .01},
+    {"duration_ms": 2000., "pruning_interval_ms": .1},
+])
+def test_invalid_pruning_is_rejected(changes):
+    with pytest.raises(ValueError):
+        simulate_balanced_plasticity(replace(_small_config(pruning_enabled=True), **changes))

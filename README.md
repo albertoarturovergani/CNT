@@ -1,9 +1,9 @@
 # Computational Neuroscience Tutorial 
 
-**[Open the CNT web laboratory](https://albertoarturovergani.github.io/CNT/)**
+**[Run the interactive CNT dashboard locally](dashboard/README.md)**
 
-Browse the model catalogue, teaching notes and source notebooks. The portal shows
-whether the online Python dashboard is connected.
+Run the models on your computer, change parameters in the browser, and inspect
+activity and synaptic dynamics while a simulation is integrating.
 
 This tutorial has been designed for the following classes:
 
@@ -39,28 +39,28 @@ Spiking lessons also include Single clique, a
 Decaying, Diverging, Small World and the 4000-cell Brian2 COBA benchmark. SpiNNaker-only
 models and the original STDP experiment are linked to their source notebooks.
 
-## Web laboratory
+## Live synaptic dynamics
 
-The [`site/`](site/) portal provides a searchable model catalogue, learning paths,
-implementation status and links to the source notebooks. Its dashboard links use
-the deployed Python application's address from `site/config.json`; they remain
-unavailable until an actual host address is configured. GitHub Pages serves the
-portal, while a Python service executes the existing Brian2, PyNN and TVB models.
-
-The dashboard supports direct links to lessons and models. Optional progressive
-plots in the single-neuron explorer and PyNN E/I benchmark show samples during
-integration. Final downloads retain the complete original recording; the preview
-does not impose a biological-time-to-wall-clock-time guarantee.
+The local dashboard uses an orange palette and provides editable parameters,
+plots and result downloads for the Brian2, PyNN and TVB experiments. Optional
+progressive plots show activity during integration in the single-neuron explorer,
+PyNN E/I benchmark and synaptic-plasticity lessons. Simulation speed depends on
+the model, parameters and computer; simulated time need not match elapsed time.
+Final downloads retain the full recording.
 
 Two additional [Vogels–Abbott-derived network experiments](docs/balanced-plasticity.md)
-explore short-term synaptic depression/facilitation and long-term E→E spike-pair
-plasticity. They show activity and synaptic histories during integration, support
-a seeded static control, and export initial/final weights with their connection
-identifiers. The original static benchmark remains available separately.
+explore Tsodyks–Markram short-term depression/facilitation and long-term E→E
+spike-pair STDP. The long-term lesson adds optional pruning: an explicit rule
+deactivates connections whose weights remain weak for a chosen interval. Weight
+changes, retained connections and candidate paths can then be compared before and
+after a run. These paths describe the weighted graph; they do not establish that
+spikes propagated along them. Both lessons support a seeded static control and
+export the run configuration and connection identifiers. The original static
+benchmark remains available separately.
 
-See [web deployment](docs/web-deployment.md) for the GitHub Pages workflow, the
-portable Docker image, the optional Render configuration and the tested dependency
-lock. Existing local and notebook workflows remain available below.
+Use the [dashboard-only installation](dashboard/README.md#smaller-dashboard-only-installation)
+for the interactive app, or install the full tutorial below. Both run through
+`dashboard/launch.py` and use the same local Python models.
 
 ## Student quick start: run locally
 

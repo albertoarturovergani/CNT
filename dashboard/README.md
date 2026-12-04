@@ -6,20 +6,21 @@ and download traces and the configuration needed to repeat an experiment. The Sp
 pages translate CNT's introductory notebooks into interactive experiments and link
 hardware-only lessons to their original SpiNNaker versions.
 
-## Online access and progressive plots
+## Local dashboard and progressive plots
 
-The CNT [web portal source](../site/) provides the model catalogue and links to
-notebooks and the hosted dashboard. Follow the [deployment guide](../docs/web-deployment.md)
-to publish the portal with GitHub Pages and run this application on a Python host.
-The portable container preserves the `launch.py` initialization and installs the
-tested versions in [`requirements-lock.txt`](requirements-lock.txt).
+Start `python launch.py` from this directory after installing the dependencies
+below. Python runs the simulations on your computer; the browser provides the
+orange dashboard, controls, plots and downloads. Keep the launcher terminal open
+while using the app.
 
-The single-neuron explorer and PyNN E/I benchmark offer progressive plots during
-integration. These previews are bounded for display; completed-run downloads retain
-the full recording. Changing parameters starts a new experiment when submitted.
-The speed of a progressive run depends on the selected model and the host.
+The single-neuron explorer, PyNN E/I benchmark and synaptic-plasticity lessons
+offer progressive plots during integration. These previews are bounded for display;
+completed-run downloads retain the full recording. Changing parameters starts a
+new experiment when submitted. The speed of a progressive run depends on the model,
+parameters and computer; one second of simulated time need not take one second
+of elapsed time.
 
-Portal links can select a lesson and model, for example
+Local dashboard URLs can select a lesson and model, for example
 `?section=spiking&lesson=cell&model=lif` or
 `?section=large-scale&lesson=node&model=JansenRit`.
 Only recognized routes and model names are applied. Direct links never launch a
@@ -29,12 +30,19 @@ simulation automatically.
 
 Two additional **Spiking → Network** pages explore **Vogels–Abbott · short-term
 dynamics** and **Vogels–Abbott · long-term STDP**. They share a seeded native Brian2
-COBA engine: short-term resource depletion/facilitation acts on excitatory outgoing
-synapses, while additive long-term pair STDP changes E→E weights. Both include
-progressive activity and synapse plots, an optional static control and initial/final
-weight exports. Stationary background, an initial kick and no external input are
-explicitly distinguished. These new teaching extensions retain the original
-benchmark as its own lesson.
+COBA engine: Tsodyks–Markram short-term resource depletion/facilitation acts on
+excitatory outgoing synapses, while additive long-term pair STDP changes E→E
+weights. Optional pruning in the STDP lesson deactivates connections that remain
+below a chosen weight threshold for a specified interval after a warm-up. It is an
+explicit additional model rule; a weak or zero STDP weight alone is not a removed
+connection. Connectivity and candidate-path analyses show how the weighted graph
+changes, without treating those paths as demonstrated spike propagation.
+
+Both lessons include progressive activity and synapse plots, an optional static
+control, and initial/final connection exports. Stationary background, an initial
+kick and no external input are explicitly distinguished. These teaching extensions
+retain the original benchmark as its own lesson. See the guide below for the
+pruning criterion, interpretation and limitations.
 
 Use `?section=spiking&lesson=balance-stp` or
 `?section=spiking&lesson=balance-stdp`. See the
@@ -99,7 +107,11 @@ python launch.py
 
 Open the local address
 printed by Streamlit. Simulation runs on the machine running Python; students do not
-need a SpiNNaker account. A shared classroom deployment would require a Python server.
+need a SpiNNaker account.
+
+For the tested Python 3.12 dependency versions, install
+[`requirements-lock.txt`](requirements-lock.txt) instead of `requirements.txt`.
+The lock file is also used by the dashboard's automated checks.
 
 ## Full tutorial or hosted JupyterLab
 
