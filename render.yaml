@@ -13,6 +13,8 @@ services:
     envVars:
       - key: PORT
         value: "10000"
+      - key: CNT_PORTAL_URL
+        value: "https://albertoarturovergani.github.io/CNT/"
     buildFilter:
       paths:
         - dashboard/**

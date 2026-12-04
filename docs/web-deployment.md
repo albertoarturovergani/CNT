@@ -129,6 +129,12 @@ remains the static entry point. Catalogue entries identify notebook-only or
 planned experiments. Progressive plots show partial results as integration runs;
 their wall-clock speed depends on the selected model and host.
 
+The two [balanced-network plasticity experiments](balanced-plasticity.md) also
+stream partial activity and synaptic histories. The default 400-cell, 5-second
+protocol is a teaching-scale computation; larger sizes and durations are bounded
+by the application's recording and computation limits. A static-control
+comparison runs a second simulation and therefore takes additional compute time.
+
 Session results live in memory. Users should download data and configurations
 before closing a session or before a service restart. Brian2/PyNN execution is
 serialized within one server process by the existing simulator lock; additional

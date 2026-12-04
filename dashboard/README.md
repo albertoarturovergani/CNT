@@ -25,6 +25,22 @@ Portal links can select a lesson and model, for example
 Only recognized routes and model names are applied. Direct links never launch a
 simulation automatically.
 
+### Balanced-network synaptic dynamics
+
+Two additional **Spiking → Network** pages explore **Vogels–Abbott · short-term
+dynamics** and **Vogels–Abbott · long-term STDP**. They share a seeded native Brian2
+COBA engine: short-term resource depletion/facilitation acts on excitatory outgoing
+synapses, while additive long-term pair STDP changes E→E weights. Both include
+progressive activity and synapse plots, an optional static control and initial/final
+weight exports. Stationary background, an initial kick and no external input are
+explicitly distinguished. These new teaching extensions retain the original
+benchmark as its own lesson.
+
+Use `?section=spiking&lesson=balance-stp` or
+`?section=spiking&lesson=balance-stdp`. See the
+[balanced-plasticity guide](../docs/balanced-plasticity.md) for equations, input
+interpretation, recording definitions, numerical limits and original sources.
+
 ## Start the full tutorial
 
 The [step-by-step usage guide](../docs/quickstart.md) covers installation, opening
@@ -107,7 +123,7 @@ the remote application is reached through the authenticated SANDS route.
 | Spiking → Single cell → Single clique | PyNN with the Brian2 backend | Reciprocal excitatory/inhibitory two-cell circuit |
 | Spiking → Single cell → Testing cell models network | Shared notebook/dashboard engine | All 10 injectable native PyNN/Brian2 neuron classes plus the 5 CNT Brian2 adapters |
 | Spiking → Single cell → STDP | Original notebook link | SpiNNaker experiment; its dendritic-delay rule is preserved |
-| Spiking → Network | Source-linked experiment selector | Decaying, Diverging, Small World, Balance network · Brian2, and the existing PyNN E/I benchmark |
+| Spiking → Network | Source-linked experiment selector | Decaying, Diverging, Small World, Balance network · Brian2, the existing PyNN E/I benchmark, and the new Vogels–Abbott STP/STDP extensions |
 | Large Scale → Single node | Native TVB `Simulator` | Every concrete class registered in the installed `ModelsEnum` |
 | Large Scale → Network | Placeholder | Future TVB connectivity experiments |
 | Catalogue & roadmap (expandable) | Source and implementation status | GLIF/E-GLIF integration and later experiments |

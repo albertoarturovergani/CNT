@@ -5,7 +5,12 @@ from .notebook_catalogue import SINGLE_LABELS, NETWORK_LABELS
 
 SINGLE_ROUTES = {"cell": "Model explorer", "pynn-single": "PyNN notebook",
                  **{key: label for label, key in SINGLE_LABELS.items()}}
+PLASTICITY_ROUTES = {
+    "balance-stp": "Vogels–Abbott · short-term dynamics",
+    "balance-stdp": "Vogels–Abbott · long-term STDP",
+}
 NETWORK_ROUTES = {"pynn-network": "PyNN E/I benchmark",
+                  **PLASTICITY_ROUTES,
                   **{key: label for label, key in NETWORK_LABELS.items()}}
 
 
