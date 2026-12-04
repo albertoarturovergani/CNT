@@ -149,7 +149,8 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# CNT's tracked web portal lives in site/. Generated builds remain in dist/.
+# Documentation site build output
+/site/
 
 # mypy
 .mypy_cache/

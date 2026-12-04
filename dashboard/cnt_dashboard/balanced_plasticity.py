@@ -6,6 +6,8 @@ the smaller graph and independent Poisson background are explicit adaptations.
 Short-term release follows the event-driven Tsodyks–Markram formulation in the
 Brian2 neuron/glia example. Long-term plasticity is the bounded additive,
 all-to-all spike-pair rule in Brian2's Song–Miller–Abbott STDP example.
+Optional structural pruning is a separate, explicitly specified teaching rule:
+E→E edges weak at consecutive fixed checks are irreversibly deactivated.
 """
 
 from dataclasses import asdict, dataclass
@@ -52,6 +54,11 @@ class BalancedPlasticityConfig:
     stdp_eta: float = .005
     stdp_depression_ratio: float = 1.05
     stdp_w_max_uS: float = .012
+    pruning_enabled: bool = False
+    pruning_threshold_fraction: float = .25
+    pruning_start_ms: float = 1000.
+    pruning_grace_ms: float = 500.
+    pruning_interval_ms: float = 100.
     history_points: int = 101
     sample_synapses: int = 12
 
@@ -61,9 +68,13 @@ def _validate(config):
         raise ValueError("Use a BalancedPlasticityConfig.")
     if config.mode not in {"stp", "stdp", "static"}:
         raise ValueError("Plasticity mode must be stp, stdp or static.")
+    if not isinstance(config.pruning_enabled, (bool, np.bool_)):
+        raise ValueError("pruning_enabled must be a boolean.")
+    if config.pruning_enabled and config.mode != "stdp":
+        raise ValueError("Structural pruning is available only in the long-term STDP experiment.")
     if config.background_mode not in {"stationary", "kick", "none"}:
         raise ValueError("Background mode must be stationary, kick or none.")
-    numeric = {k: v for k, v in asdict(config).items() if k not in {"mode", "background_mode"}}
+    numeric = {k: v for k, v in asdict(config).items() if k not in {"mode", "background_mode", "pruning_enabled"}}
     if any(isinstance(v, bool) or not isinstance(v, (int, float, np.integer, np.floating))
            for v in numeric.values()) or not np.isfinite(list(numeric.values())).all():
         raise ValueError("All numerical parameters must be finite numbers, not booleans.")
@@ -102,6 +113,23 @@ def _validate(config):
         if config.kick_duration_ms > config.duration_ms:
             raise ValueError("The kick must end within the simulation.")
         integer_step_count(config.kick_duration_ms, config.dt_ms)
+    if not 0 <= config.pruning_threshold_fraction <= 1:
+        raise ValueError("Pruning threshold must be a fraction in [0, 1] of each initial weight.")
+    if min(config.pruning_start_ms, config.pruning_grace_ms) < 0 or config.pruning_interval_ms <= 0:
+        raise ValueError("Pruning warmup/grace must be nonnegative and its check interval positive.")
+    if max(config.pruning_start_ms, config.pruning_grace_ms, config.pruning_interval_ms) > 60000:
+        raise ValueError("Pruning times must not exceed the 60000 ms simulation limit.")
+    if config.pruning_enabled:
+        interval_steps = integer_step_count(config.pruning_interval_ms, config.dt_ms)
+        for time_ms in (config.pruning_start_ms, config.pruning_grace_ms):
+            if time_ms:
+                integer_step_count(time_ms, config.dt_ms)
+        if interval_steps < 1:
+            raise ValueError("Pruning interval must be at least one integration step.")
+        checks = steps // interval_steps
+        n_exc = int(round(config.n_cells*.8))
+        if checks > 10000 or checks*n_exc*(n_exc-1)*config.probability > 200_000_000:
+            raise ValueError("Increase the pruning interval: limit is 10000 checks or 200 million expected edge checks.")
     if not 2 <= config.history_points <= 201 or not 1 <= config.sample_synapses <= 32:
         raise ValueError("Use 2–201 history points and 1–32 sampled synapses.")
     if config.n_cells**2 * config.probability > 500000:
@@ -146,6 +174,12 @@ def _synapse_definition(config, plasticity):
         model += "\ndApre/dt = -Apre/tau_plus : siemens (event-driven)\ndApost/dt = -Apost/tau_minus : siemens (event-driven)"
         pre += "\nApre += delta_plus\nw = clip(w+Apost, 0*siemens, w_max)"
         post = "Apost -= delta_minus\nw = clip(w+Apre, 0*siemens, w_max)"
+        if config.pruning_enabled:
+            # Keep stable edge IDs in Brian's allocated table, but remove their
+            # effective topology: neither delivery nor plasticity can revive them.
+            model += "\nedge_active : 1"
+            pre = "ge_post += edge_active*w\nApre += edge_active*delta_plus\nw = edge_active*clip(w+edge_active*Apost, 0*siemens, w_max)"
+            post = "Apost -= edge_active*delta_minus\nw = edge_active*clip(w+edge_active*Apre, 0*siemens, w_max)"
     elif plasticity == "inhibitory":
         pre = "gi_post += w"
     return model, pre, post
@@ -160,6 +194,74 @@ def _synapse_namespace(b, config):
             "delta_minus": config.stdp_eta*config.stdp_w_max_uS*config.stdp_depression_ratio
                 *config.stdp_tau_plus_ms/config.stdp_tau_minus_ms*b.uS,
             "w_max": config.stdp_w_max_uS*b.uS}
+
+
+class _PruningState:
+    """Fixed-check persistence rule; it does not observe between-check rebounds.
+
+    All times are integer integration steps. A weight is weak at <= threshold;
+    any non-weak check resets its timer. The first eligible check starts the
+    timer, and a later check deactivates the edge once grace has elapsed. The
+    check at t=0 is intentionally skipped so the initial graph is intact.
+    """
+
+    def __init__(self, config, initial_weights):
+        self.config = config
+        self.threshold_uS = np.asarray(initial_weights)*config.pruning_threshold_fraction
+        self.active = np.ones(len(initial_weights), dtype=bool)
+        self.weak_since = np.full(len(initial_weights), -1, dtype=np.int64)
+        self.pruned_at_ms = np.full(len(initial_weights), np.nan)
+        self.start_step = int(round(config.pruning_start_ms/config.dt_ms))
+        self.grace_steps = int(round(config.pruning_grace_ms/config.dt_ms))
+        self.interval_steps = max(1, int(round(config.pruning_interval_ms/config.dt_ms)))
+        self.last_checked = 0
+        self.times = [0.]
+        self.counts = [len(initial_weights)]
+
+    def check(self, step, weights):
+        if (not self.config.pruning_enabled or step <= self.last_checked
+                or step % self.interval_steps):
+            return np.empty(0, dtype=int)
+        self.last_checked = step
+        removed = np.empty(0, dtype=int)
+        if step >= self.start_step:
+            weak = self.active & (np.asarray(weights) <= self.threshold_uS)
+            self.weak_since[~weak] = -1
+            self.weak_since[weak & (self.weak_since < 0)] = step
+            removed = np.flatnonzero(weak & (step-self.weak_since >= self.grace_steps))
+            self.active[removed] = False
+            self.pruned_at_ms[removed] = step*self.config.dt_ms
+        self.record(step)
+        return removed
+
+    def record(self, step):
+        time_ms = step*self.config.dt_ms
+        count = int(np.count_nonzero(self.active))
+        if self.times[-1] == time_ms:
+            self.counts[-1] = count
+        else:
+            self.times.append(time_ms)
+            self.counts.append(count)
+
+    def arrays(self, full=True):
+        counts = np.asarray(self.counts, dtype=int)
+        result = {"enabled": bool(self.config.pruning_enabled), "scope": "exc2exc",
+                  "time_ms": np.asarray(self.times), "active_count": counts,
+                  "pruned_count": len(self.active)-counts}
+        if full:
+            result.update(initial_active=np.ones(len(self.active), dtype=bool),
+                          final_active=self.active.copy(), pruned_at_ms=self.pruned_at_ms.copy(),
+                          threshold_uS=self.threshold_uS.copy())
+        return result
+
+
+def _deactivate_synapses(synapse, removed, b):
+    """Disable a set of allocated edges permanently, including pending events."""
+    if len(removed):
+        synapse.edge_active[removed] = 0
+        synapse.w[removed] = 0*b.siemens
+        synapse.Apre[removed] = 0*b.siemens
+        synapse.Apost[removed] = 0*b.siemens
 
 
 def _stp_state(synapse, elapsed_ms, config, b):
@@ -233,6 +335,8 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                     if kind == "stdp":
                         # Explicit order for exactly coincident pre-arrival/post events.
                         syn.pre.order = -1; syn.post.order = 1
+                        if config.pruning_enabled:
+                            syn.edge_active = 1
                 else:
                     syn.active = False
                 synapses[name] = syn
@@ -255,6 +359,22 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                           dt=analog_step*config.dt_ms*b.ms, when="start", name="cnt_plastic_state_"+name+"*")
                       for name, pop in pops.items()}
             objects += [bg, bg_syn, bg_count, *monitors.values(), *analog.values()]
+            # Derive thresholds from the initialized native weights, avoiding
+            # a different unit-rounding path at an exactly equal threshold.
+            pruning = _PruningState(config, np.asarray(synapses["exc2exc"].w[:]/b.uS)
+                                    if len(synapses["exc2exc"]) else np.empty(0))
+
+            def apply_pruning(step):
+                synapse = synapses["exc2exc"]
+                weights = np.asarray(synapse.w[:]/b.uS) if len(synapse) else np.empty(0)
+                _deactivate_synapses(synapse, pruning.check(step, weights), b)
+
+            if config.pruning_enabled:
+                def prune_at_clock_time(t):
+                    apply_pruning(int(round(float(t/b.ms)/config.dt_ms)))
+                objects.append(b.NetworkOperation(prune_at_clock_time,
+                    dt=config.pruning_interval_ms*b.ms, when="start", order=-1,
+                    name="cnt_plastic_pruning*"))
             network = b.Network(*objects)
             b.seed(seeds[5])
 
@@ -268,12 +388,12 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                 name = tracked_names[projection]; row = int(index-offsets[projection])
                 sample_names.append(name); sample_rows.append(row)
                 sample_pre.append(int(edge_indices[name][0][row])); sample_post.append(int(edge_indices[name][1][row]))
-            constants = {"scope": "E→E and E→I" if config.mode == "stp" else "E→E",
+            constants = {"scope": "E→E and E→I" if config.mode == "stp" else "E→E", "pruning_scope": "exc2exc",
                 "synapse_count": tracked_count, "sample_projection": np.asarray(sample_names, dtype=str),
                 "sample_edge_index": np.asarray(sample_rows, dtype=int),
                 "sample_pre_cell": np.asarray(sample_pre, dtype=int), "sample_post_cell": np.asarray(sample_post, dtype=int)}
             keys = ["time_ms", "weight_mean_uS", "weight_std_uS", "weight_p05_uS", "weight_p50_uS", "weight_p95_uS",
-                    "fraction_at_min", "fraction_at_max", "weight_sample_uS"]
+                    "fraction_at_min", "fraction_at_max", "weight_sample_uS", "active_count", "pruned_count"]
             if config.mode == "stp":
                 keys += ["effective_mean_uS", "resource_sample", "utilization_sample", "effective_sample_uS", "last_release_sample_uS"]
             history = {key: [] for key in keys}
@@ -287,6 +407,8 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                 if not np.isfinite(weights).all():
                     raise ValueError("Synaptic state diverged; revise the parameters.")
                 history["time_ms"].append(elapsed_ms)
+                history["active_count"].append(int(np.count_nonzero(pruning.active)))
+                history["pruned_count"].append(int(np.count_nonzero(~pruning.active)))
                 history["weight_mean_uS"].append(float(weights.mean()) if len(weights) else 0.)
                 history["weight_std_uS"].append(float(weights.std()) if len(weights) else 0.)
                 percentiles = np.quantile(weights, [.05, .5, .95]) if len(weights) else np.zeros(3)
@@ -338,12 +460,20 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
             for index, (start, end) in enumerate(zip(endpoints[:-1], endpoints[1:]), 1):
                 network.run((int(end)-int(start))*config.dt_ms*b.ms, namespace={})
                 elapsed = int(end)*config.dt_ms
+                # The operation at t=end belongs to the next Brian run. Apply
+                # a due check now so exported boundary state includes it. Its
+                # last_checked guard prevents a second application on resume.
+                if config.pruning_enabled:
+                    apply_pruning(int(end))
+                if end == total_steps:
+                    pruning.record(int(end))
                 snapshot(elapsed)
                 if not np.isfinite(np.asarray(cells.v[:]/b.mV)).all():
                     raise ValueError("Neuron integration diverged; reduce dt or weights.")
                 if on_update is not None and (index % callback_stride == 0 or end == total_steps):
                     on_update({"fraction": int(end)/total_steps, "elapsed_ms": elapsed,
-                        "duration_ms": total_steps*config.dt_ms, "populations": populations(), "plasticity": history_arrays()})
+                        "duration_ms": total_steps*config.dt_ms, "populations": populations(),
+                        "plasticity": history_arrays(), "pruning": pruning.arrays(full=False)})
 
             connectivity = {}
             for name, syn in synapses.items():
@@ -363,6 +493,7 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                         "source_implementation": "dashboard/cnt_dashboard/balanced_plasticity.py",
                         "analog_sample_interval_ms": analog_step*config.dt_ms,
                         "history_times_ms": plasticity["time_ms"].tolist(),
+                        "pruning_rule": "Optional irreversible E→E deactivation when weight <= fraction of its initial weight at consecutive fixed checks spanning the grace period, after warmup. Between-check rebounds are not observed. Initial check at t=0 is skipped; a check exactly at the final time is included. Allocated edge rows remain for stable identifiers, but delivery and plasticity are disabled for removed edges.",
                         "adaptations": ["New teaching extension of CNT's COBA cell parameters; not a reproduction of a plasticity result from Vogels–Abbott.",
                             "E:I=4:1; independent Bernoulli recurrent edges exclude autapses; smaller networks do not preserve the original in-degree or balance.",
                             "One independent Poisson source per cell; background mode, rate, weight and stop time are explicit. Stationary background is unstructured drive, not an isolated network.",
@@ -370,10 +501,13 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
                             "STP w is maximum amplitude, with first resting release U*w; static control delivers w on every event.",
                             "STDP is additive all-to-all pair plasticity on E→E; pre traces follow delayed arrivals, postsynaptic traces follow somatic spikes. Coincident pre events precede post events.",
                             "Long-term denotes the plasticity rule, not guaranteed homeostasis or a validated biological long-time trajectory.",
+                            "Pruning is a separate phenomenological teaching rule, not a consequence built into STDP or a validated structural-plasticity model. An active zero-weight edge can regrow; a pruned edge cannot.",
                             "Synaptic history samples include time zero and final state. Analog signals are recorded from two cells per population, at the exported interval."]},
                     "populations": populations(final=True), "connectivity": connectivity, "projections": descriptions,
                     "connection_counts": {name: len(values) for name, values in connectivity.items()},
-                    "plasticity": plasticity, "initial_voltage_mV": initial_v_mV,
+                    "active_connection_counts": {name: int(np.count_nonzero(pruning.active)) if name == "exc2exc" else len(values)
+                                                 for name, values in connectivity.items()},
+                    "plasticity": plasticity, "pruning": pruning.arrays(), "initial_voltage_mV": initial_v_mV,
                     "background_event_counts": np.asarray(bg_count.count[:]).copy()}
         finally:
             np.random.set_state(random_state)

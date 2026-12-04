@@ -7,9 +7,9 @@ The CNT dashboard contains two new teaching experiments under **Spiking → Netw
 
 Both run the Brian2 engine in
 [`balanced_plasticity.py`](../dashboard/cnt_dashboard/balanced_plasticity.py).
-Start the dashboard with `python launch.py` from `dashboard/`, or use a deployed
-Python dashboard. The GitHub Pages catalogue links to these experiments once its
-Python-host address is configured. GitHub Pages itself serves static files.
+Start the dashboard with `python launch.py` from `dashboard/`. The workflow is local execution:
+the browser controls the Python process running on your own computer. See the
+[dashboard setup instructions](../dashboard/README.md).
 
 ## Common network and input
 
@@ -80,11 +80,111 @@ rule or guaranteed memory performance.
 actual simulated seconds, and increasing a learning rate does not establish an
 equivalent longer biological history.
 
+## Explicit activity-dependent pruning
+
+The long-term page has an **Activity-dependent pruning** section. Enable
+**Prune persistently weak E→E synapses** to add a separate structural rule to STDP.
+Pruning is off by default, so the same page also supports weight plasticity with
+fixed connectivity.
+
+For each E→E connection, define the weak-weight threshold as a configurable
+fraction of its initial conductance. After the warm-up period, the engine examines
+weights at a fixed pruning interval. An active edge at or below its threshold at
+consecutive checks for the persistence period is deactivated. A weight above its
+threshold resets that edge's weak-weight timer. This is **sampled persistence**:
+brief recoveries between checks are not observed. The pruning schedule is
+independent of history checkpoints and live display updates.
+The initial graph at time zero is intact. Checks begin at one pruning interval;
+the warm-up gate then determines which checks can start a weak-weight timer.
+A due check exactly at the final simulation time is included in the exported state.
+
+Deactivated edges contribute no conductance and cannot strengthen again during
+that run. The simulator retains their allocated records so the initial graph,
+edge identifiers and pruning times can be inspected and exported. They are
+excluded from the simulated active connectivity. A new run starts from its seeded
+initial graph; there is no regrowth rule within a run.
+
+STDP without this option can reduce a weight to zero and later increase it again.
+That is different from pruning. The dashboard therefore reports **retained
+zero-weight edges** separately from **pruned edges**. Other projections are never
+pruned by this rule.
+
+This criterion is an explicit teaching extension for exploring the user's
+hypothesis about activity and connectivity. It is not a published mechanism of
+structural plasticity from Vogels–Abbott or a validated model of biological
+synapse elimination. A weight threshold and persistence time are modeling
+assumptions, and the scientific conclusion must be conditional on those choices.
+
+### A first exploratory protocol
+
+1. Run the default 400-neuron network for 5 simulated seconds using stationary
+   unstructured background. Enable pruning with threshold fraction **0.25**,
+   warm-up **1000 ms**, persistence **500 ms**, and check interval **100 ms**.
+2. Examine firing rates alongside weight changes and retained connection counts.
+   Weakening, pruning, silence or saturation are possible outcomes; removal is
+   not guaranteed for every seed or activity regime.
+3. Rerun with the same seed and pruning disabled to distinguish the effect of
+   removing weak edges from weight changes under STDP alone. The optional static
+   control provides a third comparison with both learning and pruning disabled.
+4. Change to **Initial kick, then no input** to examine whether activity persists
+   after external input ends. Do not equate continuously driven activity with a
+   network that sustains activity in isolation. Raster and rate plots mark the
+   end of the kick, and the dashboard reports firing rates over the remaining
+   interval. Inspect the trace as well as that average to distinguish persistence
+   from a short transient followed by silence.
+5. Repeat with several seeds and inspect sensitivity to the threshold, persistence
+   and learning rate before interpreting connectivity changes as a robust effect.
+
+Five seconds is an interactive example, not a surrogate for days of biological
+development. Longer runs remain subject to the computational limits below.
+
+A verification run with the default 400 neurons, connection probability 0.1,
+seed 98765, 5-second duration and the pruning settings above started with 10,277
+E→E connections. Stationary background produced 294 pruned connections. With
+the default 50-ms initial kick instead, 275 connections were pruned; both E and
+I populations continued to spike in the final simulated second. This is an
+example of continued recurrent activity after a brief drive under this particular
+configuration. It does not establish stability beyond the 5-second observation
+or the selection of a functional pathway.
+
+## Connectivity and candidate paths
+
+The **Connectivity and paths** tab in the STDP experiment compares the initial
+and final E→E graphs. It reports edge counts and directed density using
+`N_E × (N_E − 1)` possible pairs. Retained edges contribute to structural degree
+even when their weight is zero. In/out strength is the sum of retained synaptic
+conductance at each neuron.
+
+Initial and final adjacency heatmaps use the same neuron ordering and color
+scale. At more than 160 excitatory neurons, contiguous neuron IDs are grouped into
+at most 160 bins. Each square shows total conductance divided by the number of
+possible directed pairs in that bin, with absent edges contributing zero and
+autapses excluded. This bounds display memory while retaining every edge in the
+numerator. It does not discover communities or rearrange neurons to suggest a
+pattern. Exact per-edge data remain available in the CSV and NPZ.
+
+For a selected source and target excitatory neuron, the dashboard computes a
+directed route minimizing `sum(1 / conductance_nS)` along positive active edges.
+This favors routes with fewer and/or stronger edges. A path is computed separately
+for the initial and final graph; pruned and zero-weight final edges are excluded.
+There may be no route. The display reports the edge identifiers, conductances,
+weakest edge and summed axonal delays. The delays do not include membrane
+integration or refractory effects and are not an estimated propagation time.
+
+These are **weight-derived candidate routes**. They do not establish that spikes
+propagated along the route, that information was transmitted, or that a memory was
+learned. Recurrent inhibition, timing and the neurons' states all affect actual
+transmission. A lower route cost is a property of the specified graph metric;
+testing functional propagation would require a separately defined perturbation
+and a spike-based response analysis.
+
 ## Controlled comparisons
 
 The optional **Also run a static control** checkbox repeats the same graph,
 initial voltages and background random stream with fixed synapses. This adds one
 simulation. Compare E/I population firing rates and export both runs.
+The control always retains the initial graph: pruning is disabled even if it is
+enabled in the STDP run.
 
 Static excitatory synapses release their full structural weight `w` per arrival;
 the STP experiment starts with resting efficacy `U × w`. That comparison includes
@@ -117,9 +217,16 @@ all recorded spikes, including a correctly normalized shorter final time bin.
 
 Downloads include configuration JSON, complete E/I spike events, per-edge initial
 and final weights with indices and delays, and compressed NPZ histories and analog
-recordings. The NPZ also includes initial voltages, background event counts, sample
+recordings. The edge CSV also includes `initial_active`, `final_active`, and
+`pruned_at_ms`; a blank pruning time means the edge was retained. The original
+five-column NPZ connectivity arrays are preserved, with separate pruning arrays
+using the same E→E edge indices. A `NaN` pruning time in the NPZ means retained.
+The NPZ also includes initial voltages, background event counts, sample
 projection names and edge indices, enabling an explicit mapping back to exported
-connectivity. Conductances in exports are `uS`; displayed weight plots use `nS`.
+connectivity. STDP exports include per-neuron degree/strength arrays. Configuration
+JSON and the embedded NPZ JSON record the selected source/target and candidate
+routes, with their cost definition. Conductances in exports are `uS`; displayed
+weight plots use `nS`.
 
 ## Sources
 

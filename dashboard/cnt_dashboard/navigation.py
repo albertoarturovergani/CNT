@@ -1,4 +1,4 @@
-"""Allowlisted public links shared by the CNT portal and Streamlit dashboard."""
+"""Allowlisted lesson links for the local Streamlit dashboard."""
 
 from .cells import CELLS
 from .notebook_catalogue import SINGLE_LABELS, NETWORK_LABELS

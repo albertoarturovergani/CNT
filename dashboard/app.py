@@ -3,10 +3,8 @@
 import csv
 import io
 import json
-import os
 from pathlib import Path
 import sys
-from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
@@ -32,9 +30,6 @@ st.set_page_config(page_title="CNT · Neural model laboratory", page_icon="🧠"
 st.title("Neural model laboratory")
 st.caption("COMPUTATIONAL NEUROSCIENCE TUTORIAL · Cells, populations and networks")
 st.write("Change an input or a parameter, run the model, and inspect the resulting dynamics.")
-portal_url = os.environ.get("CNT_PORTAL_URL", "").strip()
-if urlsplit(portal_url).scheme in {"https", "http"} and urlsplit(portal_url).netloc:
-    st.sidebar.link_button("CNT tutorial website", portal_url)
 st.sidebar.markdown("[Source code and notebooks](https://github.com/albertoarturovergani/CNT)")
 route = parse_route(st.query_params)
 route_changed = apply_route(route, st.session_state)
