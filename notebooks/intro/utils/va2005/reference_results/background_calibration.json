@@ -1,0 +1,263 @@
+{
+  "selected_config": {
+    "n": 10000,
+    "p": 0.02,
+    "dt_ms": 0.1,
+    "seed": 2005,
+    "model": "COBA",
+    "we": 0.5,
+    "wi": 6,
+    "bias_mV": 0.0,
+    "warmup_ms": 300.0,
+    "backend": "numpy",
+    "startup_ms": 50.0,
+    "startup_mV": 20.0,
+    "state_dt_ms": 1.0
+  },
+  "selected_duration_ms": 3000.0,
+  "selected_mean_rate_hz": 8.762333333333332,
+  "selected_mean_cv": 1.4406347360782326,
+  "selected_mean_v_mV": -66.98653115458804,
+  "selected_last100ms_hz": 8.884,
+  "selected_500ms_rates": [
+    9.119,
+    8.5088,
+    9.2084,
+    8.7744,
+    8.3368,
+    8.6266
+  ],
+  "notes": [
+    "Defaults read from paper figure (.3,5) extinguish before measurement in this implementation.",
+    "Selected weights are calibrated reconstruction, not paper values.",
+    "No external background noise or continuing startup input after50ms."
+  ],
+  "other_3000ms_trials": [
+    {
+      "we": 0.45,
+      "wi": 5,
+      "rates500ms": [
+        9.1632,
+        9.1698,
+        1.4122,
+        0,
+        0,
+        0
+      ],
+      "mean_cv": 1.3008314869622668,
+      "mean_v_mV": -62.45261856244921
+    },
+    {
+      "we": 0.6,
+      "wi": 7,
+      "rates500ms": [
+        9.894,
+        10.0956,
+        9.8952,
+        10.2988,
+        9.73,
+        9.3268
+      ],
+      "mean_cv": 1.5109353526017426,
+      "mean_v_mV": -66.75596397618716
+    }
+  ],
+  "grid_500ms_trials": [
+    {
+      "we": 0.3,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.3,
+      "wi": 4,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.3,
+      "wi": 5,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.3,
+      "wi": 6,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.3,
+      "wi": 7,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.35,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.35,
+      "wi": 4,
+      "rate_hz": 2.0316,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.35,
+      "wi": 5,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.35,
+      "wi": 6,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.35,
+      "wi": 7,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.4,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.4,
+      "wi": 4,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.4,
+      "wi": 5,
+      "rate_hz": 7.1818,
+      "last100ms_hz": 7.643
+    },
+    {
+      "we": 0.4,
+      "wi": 6,
+      "rate_hz": 6.6774,
+      "last100ms_hz": 6.798
+    },
+    {
+      "we": 0.4,
+      "wi": 7,
+      "rate_hz": 0.002,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.45,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.45,
+      "wi": 4,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.45,
+      "wi": 5,
+      "rate_hz": 9.1632,
+      "last100ms_hz": 10.816
+    },
+    {
+      "we": 0.45,
+      "wi": 6,
+      "rate_hz": 5.96,
+      "last100ms_hz": 1.329
+    },
+    {
+      "we": 0.45,
+      "wi": 7,
+      "rate_hz": 2.319,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.5,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.5,
+      "wi": 4,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.5,
+      "wi": 5,
+      "rate_hz": 10.4108,
+      "last100ms_hz": 9.911
+    },
+    {
+      "we": 0.5,
+      "wi": 6,
+      "rate_hz": 9.119,
+      "last100ms_hz": 8.911
+    },
+    {
+      "we": 0.5,
+      "wi": 7,
+      "rate_hz": 7.9602,
+      "last100ms_hz": 8.006
+    },
+    {
+      "we": 0.6,
+      "wi": 3,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.6,
+      "wi": 4,
+      "rate_hz": 0,
+      "last100ms_hz": 0
+    },
+    {
+      "we": 0.6,
+      "wi": 5,
+      "rate_hz": 14.5228,
+      "last100ms_hz": 15.22
+    },
+    {
+      "we": 0.6,
+      "wi": 6,
+      "rate_hz": 11.6064,
+      "last100ms_hz": 11.943
+    },
+    {
+      "we": 0.6,
+      "wi": 7,
+      "rate_hz": 9.894,
+      "last100ms_hz": 9.984
+    }
+  ],
+  "cuba_paper_psp_3000ms": {
+    "we": 0.026456684199469994,
+    "wi": 0.45,
+    "bias_mV": 11,
+    "mean_rate_hz": 3.192533333333333,
+    "mean_cv": 0.7354191427433429,
+    "mean_v_mV": -57.205017459973696,
+    "rates500ms": [
+      3.1016,
+      3.1786,
+      3.2412,
+      3.261,
+      3.2256,
+      3.1472
+    ]
+  }
+}

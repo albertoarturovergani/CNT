@@ -1,0 +1,64 @@
+{
+  "purpose": "Runtime smoke tests only; short recordings do not establish replication",
+  "n": 10000,
+  "edges": 1997050,
+  "layers": [
+    33,
+    33,
+    33,
+    33,
+    33,
+    27
+  ],
+  "checks": {
+    "parameter_scan": {
+      "status": "pass",
+      "wall_seconds": 1.2030555999999706,
+      "shape": [
+        1,
+        1,
+        3
+      ]
+    },
+    "plot_parameter_scan_single_cell": {
+      "status": "pass",
+      "wall_seconds": 0.08945289999974193
+    },
+    "calibrate_input": {
+      "status": "pass",
+      "wall_seconds": 3.346042600000146,
+      "return_items": 3
+    },
+    "rate_factor_scan": {
+      "status": "pass",
+      "wall_seconds": 2.928711000000476,
+      "return_items": 3
+    },
+    "similarity_factor_scan": {
+      "status": "pass",
+      "wall_seconds": 4.3151034000002255,
+      "shape": [
+        1,
+        6
+      ]
+    },
+    "probe_scan": {
+      "status": "pass",
+      "wall_seconds": 13.741362700000536,
+      "return_items": 2
+    },
+    "frequency_scan": {
+      "status": "pass",
+      "wall_seconds": 5.141619699999865,
+      "shape": [
+        1,
+        6
+      ]
+    },
+    "multiple_pathway_scan": {
+      "status": "pass",
+      "wall_seconds": 4.067381900000328,
+      "return_items": 3
+    }
+  }
+}

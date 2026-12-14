@@ -1,6 +1,6 @@
 # folders
 notebooks/outputs/
-notebooks/intro/reports
+notebooks/**/reports/
 notebook/intro/..* 
 
 

@@ -8,6 +8,7 @@ from importlib.metadata import version
 import numpy as np
 from .cells import BRIAN_LOCK, numpy_codegen
 from .notebook_catalogue import EXPERIMENTS, SOURCE_COMMIT
+from .source_paths import historical_path
 from .pynn_experiments import _read_population, simulate_network, NetworkConfig
 
 
@@ -86,7 +87,8 @@ def _metadata(experiment_id, config):
     spec = EXPERIMENTS[experiment_id]
     return {"backend": "PyNN/Brian2 + native CNT Brian2" if experiment_id == "cell_models" else "PyNN / Brian2",
         "pynn_version": version("PyNN"), "brian2_version": version("brian2"),
-        "experiment_id": experiment_id, "source_notebook": spec.get("spinnaker_notebook", spec["notebook"]), "source_commit": SOURCE_COMMIT,
+        "experiment_id": experiment_id, "source_notebook": historical_path(spec.get("spinnaker_notebook", spec["notebook"])), "source_commit": SOURCE_COMMIT,
+        "notebook": spec["notebook"],
         "experiment": config, "control_units": {k: v[3] for k, v in spec["fields"].items()},
         "adaptations": spec["notes"], "randomness": "Seeded local streams; original unseeded draws are not reproduced."}
 
@@ -109,7 +111,8 @@ def simulate_notebook(experiment_id, overrides=None, *, progress=None, selected=
             raise ValueError("The script's delay is 0.2 ms: choose dt = 0.1 or 0.2 ms.")
         result = simulate_network(cfg, record_analog_cells=2)
         result["configuration"].update(_metadata(experiment_id, config))
-        result["configuration"]["source_script"] = EXPERIMENTS[experiment_id]["script"]
+        result["configuration"]["source_script"] = historical_path(EXPERIMENTS[experiment_id]["script"])
+        result["configuration"]["script"] = EXPERIMENTS[experiment_id]["script"]
         result["configuration"]["native_network"] = cfg.__dict__
         result["projections"] = {name: {"pre": "thalamus" if name.startswith("ext") else name.split("2")[0],
             "post": name.split("2")[1], "weight_unit": "uS"} for name in result["connectivity"]}

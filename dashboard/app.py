@@ -25,7 +25,7 @@ from cnt_dashboard.navigation import parse_route, apply_route, PLASTICITY_ROUTES
 from cnt_dashboard.plasticity_pages import render_plasticity
 from cnt_dashboard.live_view import live_callback
 
-REPO = "https://github.com/albertoarturovergani/CNT/blob/main/"
+from cnt_dashboard.source_paths import github_url
 st.set_page_config(page_title="CNT · Neural model laboratory", page_icon="🧠", layout="wide")
 st.title("Neural model laboratory")
 st.caption("COMPUTATIONAL NEUROSCIENCE TUTORIAL · Cells, populations and networks")
@@ -121,7 +121,7 @@ with single_cell_tab:
             spec = CELLS[cell_id]
             st.write(spec.description)
             for path in spec.notebooks:
-                st.markdown(f"[Open source notebook]({REPO}{path})")
+                st.markdown(f"[Open source notebook]({github_url(path)})")
             with st.form(f"cell-form-{cell_id}"):
                 st.subheader("Input protocol")
                 waveform = st.selectbox("Waveform", ["step", "ramp", "sine"], key=f"wave-{cell_id}")
@@ -326,5 +326,5 @@ with st.expander("Catalogue & roadmap"):
     st.write("Start with disconnected nodes, a pair and a ring; then compare random, small-world, "
              "modular and empirical connectivity. Control size, density, weight distribution, "
              "excitation/inhibition, delays and input when comparing topologies.")
-    st.markdown(f"[Existing Brian2 notebooks]({REPO}notebooks/numerical-methods/brian2/) · "
-                f"[Existing TVB notebooks]({REPO}notebooks/numerical-methods/TVB/)")
+    st.markdown(f"[Existing Brian2 notebooks]({github_url('notebooks/numerical methods/brian2/', directory=True)}) · "
+                f"[Existing TVB notebooks]({github_url('notebooks/numerical methods/TVB/', directory=True)})")

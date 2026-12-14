@@ -1,0 +1,14 @@
+{
+  "model": "CUBA",
+  "n": 10000,
+  "duration_ms": 1500.0,
+  "mean_rate_hz": 3.1738,
+  "mean_cv": 0.6534523278284289,
+  "cv_neurons": 5969,
+  "silent_fraction": 0.1424,
+  "mean_v_mV": -57.218247948977,
+  "voltage_sample_size": 10000,
+  "rate_sd_5ms_hz": 0.959409658765917,
+  "rate_variance_ratio_to_refractory_poisson_0p1ms": 2.475196219107322,
+  "last_spike_ms": 1499.9
+}

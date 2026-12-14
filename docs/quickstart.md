@@ -223,8 +223,26 @@ the browser response alone. See the [hosted environment notes](environments.md#d
 
 ## Use the notebooks
 
+The [repository layout](../README.md#repository-layout) lists the current lesson
+folders. Introductory lessons are grouped under `intro/PyNN Tutorial`,
+`intro/eg_cell and networks` and `intro/Balance Network Theory`; Brian2 and TVB
+lessons are under `notebooks/numerical methods`. Keep these folder names, including
+their spaces, when copying a path, and quote the path in terminal commands.
+Run the notebook's setup cells first so shared utilities and data resolve from
+the repository rather than from an old working directory.
+
+Generated files use `notebooks/outputs/`. To check the repository's local links
+and path resolution after moving files, run this from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+These path checks use the Python standard library and do not run the optional
+simulators or long notebook experiments.
+
 1. In JupyterLab's file browser, open the `notebooks/` directory and choose an `.ipynb`
-   lesson. Brian2 and TVB examples are under `notebooks/numerical-methods/`.
+   lesson. Brian2 and TVB examples are under `notebooks/numerical methods/`.
 2. Select the course's Python kernel. On SANDS, use **CNT (Brian2 / TVB)** for CPU
    lessons or **sPyNNaker** for hardware lessons that require it.
 3. Read and execute cells in order from the beginning. **Shift+Enter** runs the
@@ -232,6 +250,16 @@ the browser response alone. See the [hosted environment notes](environments.md#d
 4. Change a parameter, rerun the cells that depend on it, and compare the plots.
    After installing the root requirements, skip old package-install cells in the
    TVB notebooks.
+
+For a figure-by-figure paper reconstruction, open
+[Vogels & Abbott (2005) in Brian2](../notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb).
+Its first cell locates the modules under `notebooks/intro/utils/va2005`; outputs
+are written to `notebooks/outputs/vogels_abbott_2005`. Start with
+`PROFILE = 'walkthrough'` to display the completed 441-point Figure 1 map
+and run the central experiments. `RECOMPUTE_FIGURE1 = True` explicitly repeats
+the full conductance sweep; it is not required to see the three panels. The
+[example guide](vogels-abbott-2005.md) explains the measured results and the
+remaining quantitative-replication limitations.
 
 Some legacy examples select a C++ standalone device or SpiNNaker-specific models.
 Those examples also require the relevant compiler or hardware environment, as
@@ -264,7 +292,7 @@ can differ from the original notebook's unseeded streams. Start with fewer neuro
 for a faster classroom exercise. These PyNN pages explicitly use Brian2 in local CPU mode.
 The **Balance network · Brian2** preset uses the script's 4000 cells and records
 analog traces from only two E/I cells; all-cell spike events remain available.
-The new [local cell-comparison notebook](../notebooks/intro/eg_testing-cell-models-local.ipynb)
+The new [local cell-comparison notebook](../notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-local.ipynb)
 can run without SpiNNaker. It uses the same comparison engine as the dashboard and
 explains input units, model-specific integration steps and spike-detector differences.
 

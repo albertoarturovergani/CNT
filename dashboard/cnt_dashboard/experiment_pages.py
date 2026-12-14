@@ -11,7 +11,7 @@ from . import pynn_experiments as experiments
 from .model_notes import VoltageReference, add_voltage_lines
 from .live_view import live_callback
 
-REPO = "https://github.com/albertoarturovergani/CNT/blob/"
+from .source_paths import github_url
 
 
 def voltage_checkboxes(refs, prefix):
@@ -26,8 +26,8 @@ def voltage_checkboxes(refs, prefix):
 
 
 def _notes(notebook, network=False):
-    st.markdown(f"[Source notebook]({REPO}{experiments.SOURCE_COMMIT}/{notebook}) · "
-                f"[Latest notebook]({REPO}main/{notebook})")
+    st.markdown(f"[Source notebook]({github_url(notebook, experiments.SOURCE_COMMIT, historical=True)}) · "
+                f"[Latest notebook]({github_url(notebook)})")
     st.caption("PyNN API · Brian2 CPU backend · IF_cond_exp · native PyNN units")
     with st.expander("Equations, terms and units", expanded=False):
         for eq in experiments.EQUATIONS:

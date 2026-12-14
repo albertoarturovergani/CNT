@@ -49,12 +49,12 @@ CELLS = {
             "C": Parameter(200, "pF"), "gL": Parameter(10, "nS"),
             "EL": Parameter(-65, "mV"), "Vth": Parameter(-50, "mV"),
             "Vr": Parameter(-65, "mV"), "tref": Parameter(2, "ms")},
-        ("notebooks/intro/eg_single-cell.ipynb",)),
+        ("notebooks/intro/eg_cell and networks/eg_single-cell.ipynb",)),
     "izhikevich": CellSpec("Izhikevich", "Quadratic voltage dynamics and spike-triggered recovery.",
         "model units", 10.0, .05, {
             "a": Parameter(.02, "1"), "b": Parameter(.2, "1"),
             "c": Parameter(-65, "1"), "d": Parameter(8, "1")},
-        ("notebooks/numerical-methods/brian2/2007_Izhikevich.ipynb",)),
+        ("notebooks/numerical methods/brian2/2007_Izhikevich.ipynb",)),
     "adex": CellSpec("Adaptive exponential integrate-and-fire", "Exponential spike initiation and adaptation.",
         "pA", 800.0, .025, {
             "C": Parameter(281, "pF"), "gL": Parameter(30, "nS"),
@@ -68,7 +68,7 @@ CELLS = {
             "gNa": Parameter(20000, "nS"), "gK": Parameter(6000, "nS"),
             "EL": Parameter(-65, "mV"), "ENa": Parameter(50, "mV"),
             "EK": Parameter(-90, "mV"), "VT": Parameter(-63, "mV")},
-        ("notebooks/numerical-methods/brian2/1952_HH.ipynb",)),
+        ("notebooks/numerical methods/brian2/1952_HH.ipynb",)),
     "morris_lecar": CellSpec("Morris-Lecar", "Two state variables: voltage and potassium activation.",
         "uA", 300.0, .025, {
             "C": Parameter(20, "uF"), "gL": Parameter(2, "mS"),
@@ -77,7 +77,7 @@ CELLS = {
             "EK": Parameter(-70, "mV"), "V1": Parameter(10, "mV"),
             "V2": Parameter(15, "mV"), "V3": Parameter(-1, "mV"),
             "V4": Parameter(14.5, "mV"), "tau_n": Parameter(15, "ms")},
-        ("notebooks/numerical-methods/brian2/1981_MorrisLecar.ipynb",)),
+        ("notebooks/numerical methods/brian2/1981_MorrisLecar.ipynb",)),
 }
 
 # These are deliberately separate from runnable models: matching equations, authorship,

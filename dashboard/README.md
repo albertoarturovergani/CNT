@@ -181,14 +181,14 @@ plotting controls reuse the completed result.
 
 | Additional lesson | Source | Local behavior |
 | --- | --- | --- |
-| Single clique | [`eg_single-clique.ipynb`](../notebooks/intro/eg_single-clique.ipynb) | Two default `IF_cond_exp` cells; 1 uS excitatory/inhibitory reciprocal weights; 1 ms delay; 10 nA step to cell0 at 30–40 ms |
-| Testing cell models network | **New** [`eg_testing-cell-models-local.ipynb`](../notebooks/intro/eg_testing-cell-models-local.ipynb) | Native PyNN neurons and all existing CNT Brian2 cells, using the same comparison engine as the dashboard |
-| Original cell-model comparison | [`eg_testing-cell-models-network.ipynb`](../notebooks/intro/eg_testing-cell-models-network.ipynb) | Link to its synaptic-input/SpiNNaker version, including the four hardware-specific extra models |
-| STDP | [`eg_testing-STDP-model-network.ipynb`](../notebooks/intro/eg_testing-STDP-model-network.ipynb) | Link to the original SpiNNaker experiment; no local axonal-delay substitute |
-| Decaying network | [`eg_decaying-network.ipynb`](../notebooks/intro/eg_decaying-network.ipynb) | 100 cells; no recurrence; central 40–60% receives five jittered input spikes per source |
-| Diverging network | [`eg_diverging-network.ipynb`](../notebooks/intro/eg_diverging-network.ipynb) | 100 excitatory cells; deterministic distance/probability cutoff and distance-dependent delays |
-| Small World network | [`eg_small-world-network.ipynb`](../notebooks/intro/eg_small-world-network.ipynb) | Explicit local-plus-rewired E/I edge lists for the CPU backend; source version remains linked |
-| Balance network · Brian2 | [`paper_balance-network_brian2.ipynb`](../notebooks/intro/paper_balance-network_brian2.ipynb), [`VAbenchmarks.py`](../notebooks/intro/scripts/VA/VAbenchmarks.py) | COBA script preset: 4000 cells, dt 0.1 ms, 0.2 ms delay, 1000 ms; all spikes and two analog cells per E/I population |
+| Single clique | [`eg_single-clique.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_single-clique.ipynb) | Two default `IF_cond_exp` cells; 1 uS excitatory/inhibitory reciprocal weights; 1 ms delay; 10 nA step to cell0 at 30–40 ms |
+| Testing cell models network | **New** [`eg_testing-cell-models-local.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-local.ipynb) | Native PyNN neurons and all existing CNT Brian2 cells, using the same comparison engine as the dashboard |
+| Original cell-model comparison | [`eg_testing-cell-models-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-network.ipynb) | Link to its synaptic-input/SpiNNaker version, including the four hardware-specific extra models |
+| STDP | [`eg_testing-STDP-model-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_testing-STDP-model-network.ipynb) | Link to the original SpiNNaker experiment; no local axonal-delay substitute |
+| Decaying network | [`eg_decaying-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_decaying-network.ipynb) | 100 cells; no recurrence; central 40–60% receives five jittered input spikes per source |
+| Diverging network | [`eg_diverging-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_diverging-network.ipynb) | 100 excitatory cells; deterministic distance/probability cutoff and distance-dependent delays |
+| Small World network | [`eg_small-world-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_small-world-network.ipynb) | Explicit local-plus-rewired E/I edge lists for the CPU backend; source version remains linked |
+| Balance network · Brian2 | [`paper_balance-network_brian2.ipynb`](../notebooks/intro/Balance%20Network%20Theory/paper_balance-network_brian2.ipynb), [`VAbenchmarks.py`](../notebooks/intro/utils/VA/VAbenchmarks.py) | COBA script preset: 4000 cells, dt 0.1 ms, 0.2 ms delay, 1000 ms; all spikes and two analog cells per E/I population |
 
 The **new local comparison notebook** discovers all injectable, concrete neuron
 classes in the installed PyNN/Brian2 backend. Spike generators and the composable
@@ -241,8 +241,8 @@ The pre-existing single-cell and E/I notebook pages remain available:
 
 | Dashboard page | Notebook | Original preset |
 | --- | --- | --- |
-| Single cell → PyNN notebook | [`eg_single-cell.ipynb`](../notebooks/intro/eg_single-cell.ipynb) | One `IF_cond_exp`; dt 1 ms; 800 ms; AC 10 nA at 10 Hz from 100–400 ms; step 10 nA from 600–610 ms |
-| Spiking → Network | [`paper_balance-network_sPyNNaker.ipynb`](../notebooks/intro/paper_balance-network_sPyNNaker.ipynb) | 1500 `IF_cond_exp`, E:I = 4:1; dt 1 ms; delay 2 ms; 1000 ms; recurrent probability 0.02; weights 0.004/0.051 uS; 20 Poisson cells at 100 Hz for 50 ms |
+| Single cell → PyNN notebook | [`eg_single-cell.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_single-cell.ipynb) | One `IF_cond_exp`; dt 1 ms; 800 ms; AC 10 nA at 10 Hz from 100–400 ms; step 10 nA from 600–610 ms |
+| Spiking → Network | [`paper_balance-network_sPyNNaker.ipynb`](../notebooks/intro/Balance%20Network%20Theory/paper_balance-network_sPyNNaker.ipynb) | 1500 `IF_cond_exp`, E:I = 4:1; dt 1 ms; delay 2 ms; 1000 ms; recurrent probability 0.02; weights 0.004/0.051 uS; 20 Poisson cells at 100 Hz for 50 ms |
 
 The dashboard explicitly selects `pyNN.brian2`, including for the notebook whose
 filename contains `sPyNNaker`. It preserves the model, cell parameters, stimulus
@@ -312,16 +312,19 @@ arbitrary parameters, initial states or integration steps produce a stable traje
 Numerical failures are reported in the interface; no replacement trajectory is shown.
 The first use of a TVB class may compile its numerical implementation.
 
+Current notebook links follow the topic folders in the [repository layout](../README.md#repository-layout). Links labelled as original
+sources retain the paths from their pinned historical commit.
+
 ## Relationship to existing notebooks
 
 | Existing CNT source | Use in this dashboard |
 | --- | --- |
-| [`eg_single-cell.ipynb`](../notebooks/intro/eg_single-cell.ipynb) | Teaching pattern: one cell, input, voltage and spike events. The new LIF adapter is current-based; that notebook uses a conductance-based PyNN cell. |
-| [`1952_HH.ipynb`](../notebooks/numerical-methods/brian2/1952_HH.ipynb) | Same shifted kinetics, conductance values and membrane area, reduced to one cell with an applied waveform. Gates start at their voltage-dependent equilibrium. |
-| [`1981_MorrisLecar.ipynb`](../notebooks/numerical-methods/brian2/1981_MorrisLecar.ipynb) | Same two-state equations and parameters, reduced to one cell. Uses Brian2's NumPy runtime and RK4, avoiding the notebook's standalone C++ device switch. |
-| [`2007_Izhikevich.ipynb`](../notebooks/numerical-methods/brian2/2007_Izhikevich.ipynb) | Same voltage/recovery equations and spike rule, with a regular-spiking parameter set and a controlled input instead of a recurrent network and random drive. |
-| [`D_comparisonModels.ipynb`](../notebooks/numerical-methods/TVB/D_comparisonModels.ipynb) | Expands its explicit model list into discovery of the installed TVB registry. |
-| [`eg_testing-cell-models-network.ipynb`](../notebooks/intro/eg_testing-cell-models-network.ipynb) | Linked original SpiNNaker/synaptic-input comparison. The new local comparison notebook covers all locally supported models with a shared current step. |
+| [`eg_single-cell.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_single-cell.ipynb) | Teaching pattern: one cell, input, voltage and spike events. The new LIF adapter is current-based; that notebook uses a conductance-based PyNN cell. |
+| [`1952_HH.ipynb`](../notebooks/numerical%20methods/brian2/1952_HH.ipynb) | Same shifted kinetics, conductance values and membrane area, reduced to one cell with an applied waveform. Gates start at their voltage-dependent equilibrium. |
+| [`1981_MorrisLecar.ipynb`](../notebooks/numerical%20methods/brian2/1981_MorrisLecar.ipynb) | Same two-state equations and parameters, reduced to one cell. Uses Brian2's NumPy runtime and RK4, avoiding the notebook's standalone C++ device switch. |
+| [`2007_Izhikevich.ipynb`](../notebooks/numerical%20methods/brian2/2007_Izhikevich.ipynb) | Same voltage/recovery equations and spike rule, with a regular-spiking parameter set and a controlled input instead of a recurrent network and random drive. |
+| [`D_comparisonModels.ipynb`](../notebooks/numerical%20methods/TVB/D_comparisonModels.ipynb) | Expands its explicit model list into discovery of the installed TVB registry. |
+| [`eg_testing-cell-models-network.ipynb`](../notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-network.ipynb) | Linked original SpiNNaker/synaptic-input comparison. The new local comparison notebook covers all locally supported models with a shared current step. |
 
 AdEx follows the [Brian2 Brette-Gerstner example](https://brian2.readthedocs.io/en/stable/examples/frompapers.Brette_Gerstner_2005.html).
 Brian2's [model examples](https://brian2.readthedocs.io/en/stable/examples/index.html)

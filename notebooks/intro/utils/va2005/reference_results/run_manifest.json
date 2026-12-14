@@ -1,0 +1,86 @@
+{
+  "profile": "walkthrough",
+  "versions": {
+    "python": "3.12.16",
+    "brian2": "2.10.1",
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "input_weights": {
+    "COBA": 32.0,
+    "CUBA": 5.0
+  },
+  "flags": {
+    "RUN_PARAMETER_SCAN": false,
+    "RUN_INPUT_CALIBRATION": false,
+    "RUN_RATE_SWEEPS": false,
+    "RUN_PROBES": false,
+    "RUN_SIMILARITY_SWEEPS": false,
+    "RUN_FREQUENCIES": false,
+    "RUN_MULTIPATH": false,
+    "RUN_LOGIC": true,
+    "RUN_ENSEMBLE": false,
+    "RUN_GATE_TUNING": false
+  },
+  "baseline_COBA": {
+    "mean_rate_hz": 8.9454,
+    "mean_cv": 1.3753423949880472,
+    "cv_valid_neurons": 8242,
+    "mean_voltage_mV": -66.87570422987801,
+    "wall_seconds": 7.436905100000331,
+    "model": "COBA",
+    "n": 10000,
+    "duration_ms": 1500.0,
+    "cv_neurons": 8242,
+    "silent_fraction": 0.0603,
+    "mean_v_mV": -66.87570422987801,
+    "voltage_sample_size": 10000,
+    "rate_sd_5ms_hz": 2.6653527921584166,
+    "rate_variance_ratio_to_refractory_poisson_0p1ms": 5.769399046163077,
+    "last_spike_ms": 1499.9
+  },
+  "signal_metrics": [
+    {
+      "layer": 1,
+      "n": 33,
+      "rate_hz": 98.94949494949493,
+      "similarity": 0.9026490107109895,
+      "delay_ms": 0.0
+    },
+    {
+      "layer": 2,
+      "n": 33,
+      "rate_hz": 92.2020202020202,
+      "similarity": 0.8484398368612116,
+      "delay_ms": 5.0
+    },
+    {
+      "layer": 3,
+      "n": 33,
+      "rate_hz": 93.9191919191919,
+      "similarity": 0.7919539370651187,
+      "delay_ms": 5.0
+    },
+    {
+      "layer": 4,
+      "n": 33,
+      "rate_hz": 100.2020202020202,
+      "similarity": 0.7086999788955898,
+      "delay_ms": 10.0
+    },
+    {
+      "layer": 5,
+      "n": 33,
+      "rate_hz": 103.41414141414141,
+      "similarity": 0.6337899979218865,
+      "delay_ms": 10.0
+    },
+    {
+      "layer": 6,
+      "n": 27,
+      "rate_hz": 108.09876543209876,
+      "similarity": 0.4966477866999184,
+      "delay_ms": 10.0
+    }
+  ]
+}

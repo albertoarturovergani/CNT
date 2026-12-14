@@ -1,0 +1,101 @@
+{
+  "diagnostics": {
+    "sizes": {
+      "output": 20,
+      "inhibitory": 32,
+      "input": 26
+    },
+    "total_neurons": 78,
+    "degree_checks": {
+      "inhibitory->output": {
+        "minimum": 3,
+        "mean": 3.05,
+        "maximum": 4,
+        "edges": 61
+      },
+      "input->inhibitory": {
+        "minimum": 3,
+        "mean": 3.0625,
+        "maximum": 4,
+        "edges": 98
+      }
+    },
+    "modified_existing_edges": 159,
+    "added_edges": 0,
+    "excitatory_multiplier": 6.0,
+    "inhibitory_multiplier": 2.0,
+    "functional_validation": "passed the tested training protocol",
+    "search_method": "adaptive greedy set multicover on existing graph edges",
+    "size_note": "Population sizes are reconstructed, not fixed to the approximate paper totals.",
+    "paper_total_neurons_approx": 60,
+    "seed": 2045,
+    "attempts": 1,
+    "min_links": 3,
+    "width": 20,
+    "max_width": 66
+  },
+  "evaluation": {
+    "rows": [
+      {
+        "start_ms": 150,
+        "stop_ms": 300,
+        "inputs": [
+          0
+        ],
+        "expected": 1,
+        "label": "(0,)",
+        "output_rates_hz": [
+          25.666666666666668
+        ],
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "start_ms": 450,
+        "stop_ms": 600,
+        "inputs": [
+          1
+        ],
+        "expected": 0,
+        "label": "(1,)",
+        "output_rates_hz": [
+          4.666666666666667
+        ],
+        "observed": 0,
+        "passed": true
+      },
+      {
+        "start_ms": 750,
+        "stop_ms": 900,
+        "inputs": [
+          0
+        ],
+        "expected": 1,
+        "label": "(0,)",
+        "output_rates_hz": [
+          24.0
+        ],
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "start_ms": 1050,
+        "stop_ms": 1200,
+        "inputs": [
+          1
+        ],
+        "expected": 0,
+        "label": "(1,)",
+        "output_rates_hz": [
+          1.0
+        ],
+        "observed": 0,
+        "passed": true
+      }
+    ],
+    "all_passed": true,
+    "low_hz": 10.0,
+    "high_hz": 20.0,
+    "interpretation": "Measured candidate behavior; no tuning or success is assumed."
+  }
+}

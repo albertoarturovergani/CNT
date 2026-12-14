@@ -1,0 +1,96 @@
+{
+  "versions": {
+    "python": "3.12.16",
+    "brian2": "2.10.1",
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "COBA": {
+    "n": 10000,
+    "p": 0.02,
+    "dt_ms": 0.1,
+    "seed": 2005,
+    "model": "COBA",
+    "we": 0.5,
+    "wi": 6.0,
+    "bias_mV": 0.0,
+    "warmup_ms": 300.0,
+    "backend": "numpy",
+    "startup_ms": 50.0,
+    "startup_mV": 20.0,
+    "state_dt_ms": 0.5
+  },
+  "paper_readout_COBA": {
+    "n": 10000,
+    "p": 0.02,
+    "dt_ms": 0.1,
+    "seed": 2005,
+    "model": "COBA",
+    "we": 0.3,
+    "wi": 5.0,
+    "bias_mV": 0.0,
+    "warmup_ms": 300.0,
+    "backend": "numpy",
+    "startup_ms": 50.0,
+    "startup_mV": 20.0,
+    "state_dt_ms": 0.5
+  },
+  "CUBA": {
+    "n": 10000,
+    "p": 0.02,
+    "dt_ms": 0.1,
+    "seed": 2005,
+    "model": "CUBA",
+    "we": 0.026456684199469994,
+    "wi": 0.45,
+    "bias_mV": 11.0,
+    "warmup_ms": 300.0,
+    "backend": "numpy",
+    "startup_ms": 50.0,
+    "startup_mV": 20.0,
+    "state_dt_ms": 0.5
+  },
+  "pathway_audit": [
+    {
+      "layer": 1,
+      "size": 33,
+      "min_inputs": null,
+      "short_circuit_edges": 0
+    },
+    {
+      "layer": 2,
+      "size": 33,
+      "min_inputs": 3,
+      "mean_inputs": 3.121212121212121,
+      "short_circuit_edges": 0
+    },
+    {
+      "layer": 3,
+      "size": 33,
+      "min_inputs": 3,
+      "mean_inputs": 3.121212121212121,
+      "short_circuit_edges": 0
+    },
+    {
+      "layer": 4,
+      "size": 33,
+      "min_inputs": 3,
+      "mean_inputs": 3.212121212121212,
+      "short_circuit_edges": 0
+    },
+    {
+      "layer": 5,
+      "size": 33,
+      "min_inputs": 3,
+      "mean_inputs": 3.1515151515151514,
+      "short_circuit_edges": 0
+    },
+    {
+      "layer": 6,
+      "size": 27,
+      "min_inputs": 3,
+      "mean_inputs": 3.1481481481481484,
+      "short_circuit_edges": 0
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "diagnostics": {
+    "sizes": {
+      "loop_A1": 40,
+      "loop_A2": 80,
+      "loop_B1": 40,
+      "loop_B2": 80,
+      "inhibitory_A": 54,
+      "inhibitory_B": 61
+    },
+    "total_neurons": 355,
+    "degree_checks": {
+      "loop_A2->loop_A1": {
+        "minimum": 3,
+        "mean": 3.975,
+        "maximum": 6,
+        "edges": 159
+      },
+      "loop_A1->loop_A2": {
+        "minimum": 3,
+        "mean": 3.2375,
+        "maximum": 6,
+        "edges": 259
+      },
+      "loop_B2->loop_B1": {
+        "minimum": 3,
+        "mean": 3.775,
+        "maximum": 6,
+        "edges": 151
+      },
+      "loop_B1->loop_B2": {
+        "minimum": 3,
+        "mean": 3.35,
+        "maximum": 5,
+        "edges": 268
+      },
+      "inhibitory_A->loop_B1": {
+        "minimum": 3,
+        "mean": 3.05,
+        "maximum": 4,
+        "edges": 122
+      },
+      "loop_A2->inhibitory_A": {
+        "minimum": 3,
+        "mean": 3.4814814814814814,
+        "maximum": 6,
+        "edges": 188
+      },
+      "inhibitory_B->loop_A1": {
+        "minimum": 3,
+        "mean": 3.075,
+        "maximum": 4,
+        "edges": 123
+      },
+      "loop_B2->inhibitory_B": {
+        "minimum": 3,
+        "mean": 3.557377049180328,
+        "maximum": 7,
+        "edges": 217
+      }
+    },
+    "modified_existing_edges": 1487,
+    "added_edges": 0,
+    "excitatory_multiplier": 10.0,
+    "inhibitory_multiplier": 8.0,
+    "functional_validation": "did not pass the tested training protocol",
+    "search_method": "adaptive greedy set multicover on existing graph edges",
+    "size_note": "Population sizes are reconstructed, not fixed to the approximate paper totals.",
+    "paper_total_neurons_approx": 200,
+    "seed": 2045,
+    "attempts": 8,
+    "min_links": 3,
+    "width": 40,
+    "max_width": 80
+  },
+  "evaluation": {
+    "rows": [
+      {
+        "start_ms": 300,
+        "stop_ms": 600,
+        "expected": 0,
+        "label": "hold A",
+        "output_rates_hz": [
+          6.75,
+          6.333333333333333
+        ],
+        "observed": 0,
+        "hold_fraction": 0.0,
+        "passed": false
+      },
+      {
+        "start_ms": 850,
+        "stop_ms": 1150,
+        "expected": 1,
+        "label": "hold B",
+        "output_rates_hz": [
+          10.75,
+          9.333333333333334
+        ],
+        "observed": 0,
+        "hold_fraction": 0.0,
+        "passed": false
+      },
+      {
+        "start_ms": 1400,
+        "stop_ms": 1750,
+        "expected": 0,
+        "label": "hold A again",
+        "output_rates_hz": [
+          17.071428571428573,
+          4.428571428571429
+        ],
+        "observed": 0,
+        "hold_fraction": 0.0,
+        "passed": false
+      }
+    ],
+    "all_passed": false,
+    "low_hz": 40.0,
+    "high_hz": 60.0,
+    "interpretation": "Measured candidate behavior; no tuning or success is assumed."
+  }
+}

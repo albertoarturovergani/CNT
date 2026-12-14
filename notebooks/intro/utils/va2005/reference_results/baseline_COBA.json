@@ -1,0 +1,17 @@
+{
+  "mean_rate_hz": 8.9454,
+  "mean_cv": 1.3753423949880472,
+  "cv_valid_neurons": 8242,
+  "mean_voltage_mV": -66.87570422987801,
+  "wall_seconds": 7.436905100000331,
+  "model": "COBA",
+  "n": 10000,
+  "duration_ms": 1500.0,
+  "cv_neurons": 8242,
+  "silent_fraction": 0.0603,
+  "mean_v_mV": -66.87570422987801,
+  "voltage_sample_size": 10000,
+  "rate_sd_5ms_hz": 2.6653527921584166,
+  "rate_variance_ratio_to_refractory_poisson_0p1ms": 5.769399046163077,
+  "last_spike_ms": 1499.9
+}

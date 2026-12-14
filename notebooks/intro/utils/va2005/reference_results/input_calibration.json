@@ -1,0 +1,132 @@
+{
+  "COBA": {
+    "weights": [
+      4.0,
+      8.0,
+      12.0,
+      20.0,
+      32.0
+    ],
+    "target_rates_hz": [
+      50.0,
+      170.0
+    ],
+    "duration_ms": 600,
+    "measured_rates_hz": [
+      [
+        18.060606060606062,
+        42.96969696969697
+      ],
+      [
+        30.60606060606061,
+        84.18181818181816
+      ],
+      [
+        41.81818181818181,
+        105.09090909090908
+      ],
+      [
+        58.06060606060605,
+        137.03030303030303
+      ],
+      [
+        73.57575757575756,
+        157.8181818181818
+      ]
+    ],
+    "mse": [
+      8578.411386593205,
+      3870.442607897155,
+      2140.06611570248,
+      575.9871441689622,
+      352.10651974288317
+    ],
+    "best_weight": 32.0,
+    "config": {
+      "n": 10000,
+      "p": 0.02,
+      "dt_ms": 0.1,
+      "seed": 2005,
+      "model": "COBA",
+      "we": 0.5,
+      "wi": 6,
+      "bias_mV": 0.0,
+      "warmup_ms": 300.0,
+      "backend": "numpy",
+      "startup_ms": 50.0,
+      "startup_mV": 20.0,
+      "state_dt_ms": 0.5
+    }
+  },
+  "baseline": {
+    "mean_rate_hz": 8.9454,
+    "mean_cv": 1.3753423949862837
+  },
+  "CUBA": {
+    "weights": [
+      0.9,
+      1.8,
+      3.0,
+      5.0,
+      8.0
+    ],
+    "target_rates_hz": [
+      50.0,
+      170.0
+    ],
+    "duration_ms": 600,
+    "measured_rates_hz": [
+      [
+        34.78787878787879,
+        87.93939393939391
+      ],
+      [
+        48.72727272727272,
+        116.18181818181819
+      ],
+      [
+        62.66666666666668,
+        135.5757575757576
+      ],
+      [
+        75.57575757575758,
+        152.4848484848485
+      ],
+      [
+        84.84848484848482,
+        164.0
+      ]
+    ],
+    "mse": [
+      3482.6758494031246,
+      1449.0082644628096,
+      672.7364554637278,
+      480.4499540863176,
+      625.2084481175378
+    ],
+    "best_weight": 5.0,
+    "config": {
+      "n": 10000,
+      "p": 0.02,
+      "dt_ms": 0.1,
+      "seed": 2005,
+      "model": "CUBA",
+      "we": 0.026456684199469994,
+      "wi": 0.45,
+      "bias_mV": 11.0,
+      "warmup_ms": 300.0,
+      "backend": "numpy",
+      "startup_ms": 50.0,
+      "startup_mV": 20.0,
+      "state_dt_ms": 0.5
+    }
+  },
+  "notes": [
+    "Single-seed calibration of L0 -> L1 with factor=0; fixed saved graph/pathway.",
+    "600-ms runs; first100ms discarded from measuredL1 rates.",
+    "MSE against commanded rates50/170Hz; best tested weights are compromises, not exact tracking.",
+    "Gate search seed2045; baseline1500ms; unchanged paper E/I multipliers; commanded high rate100Hz.",
+    "NOT and SWITCH pass their tested protocols; XOR A-only output58.4Hz remains unresolved under40/60Hz thresholds.",
+    "These are training/example outcomes, not held-out statistical validation."
+  ]
+}

@@ -15,7 +15,7 @@ from .cell_comparison import comparison_models
 from .model_notes import CELL_EQUATIONS, CELL_NOTES, cell_glossary
 from .references import model_references
 
-REPO = "https://github.com/albertoarturovergani/CNT/blob/"
+from .source_paths import github_url
 
 
 def _pynn_unit(name, model_name):
@@ -207,14 +207,15 @@ def render_notebook(experiment_id):
     st.subheader(spec["label"])
     st.write(spec["description"])
     if experiment_id == "cell_models":
-        st.markdown(f"[New local comparison notebook]({REPO}main/{spec['notebook']}) · "
-                    f"[Original SpiNNaker comparison notebook]({REPO}{SOURCE_COMMIT}/{spec['spinnaker_notebook']})")
+        st.markdown(f"[New local comparison notebook]({github_url(spec['notebook'])}) · "
+                    f"[Original SpiNNaker comparison notebook]({github_url(spec['spinnaker_notebook'], SOURCE_COMMIT, historical=True)})")
         st.caption("SpiNNaker-only extra models in the original notebook: " + ", ".join(HARDWARE_MODELS))
         _model_inspector()
     else:
-        st.markdown(f"[Original notebook]({REPO}{SOURCE_COMMIT}/{spec['notebook']})")
+        st.markdown(f"[Notebook]({github_url(spec['notebook'])}) · "
+                    f"[Original source]({github_url(spec['notebook'], SOURCE_COMMIT, historical=True)})")
     if spec.get("script"):
-        st.markdown(f"[VAbenchmarks.py used by this notebook]({REPO}{SOURCE_COMMIT}/{spec['script']})")
+        st.markdown(f"[VAbenchmarks.py used by this notebook]({github_url(spec['script'], SOURCE_COMMIT, historical=True)})")
     if spec.get("link_only"):
         st.info("SpiNNaker notebook · open the original notebook with a SpiNNaker kernel to run this experiment.")
         for note in spec["notes"]:

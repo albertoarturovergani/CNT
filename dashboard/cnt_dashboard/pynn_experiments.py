@@ -10,10 +10,11 @@ import numpy as np
 from .cells import BRIAN_LOCK, numpy_codegen
 from .progressive import integration_chunks, preview_indices, spike_preview
 from .timebase import integer_step_count
+from .source_paths import historical_path
 
 SOURCE_COMMIT = "1602edba2c021ceeff72e0d9e856c94678cf3b1c"
-SINGLE_NOTEBOOK = "notebooks/intro/eg_single-cell.ipynb"
-NETWORK_NOTEBOOK = "notebooks/intro/paper_balance-network_sPyNNaker.ipynb"
+SINGLE_NOTEBOOK = "notebooks/intro/eg_cell and networks/eg_single-cell.ipynb"
+NETWORK_NOTEBOOK = "notebooks/intro/Balance Network Theory/paper_balance-network_sPyNNaker.ipynb"
 
 SINGLE_PARAMETERS = dict(v_rest=-65., v_thresh=-37., v_reset=-80., cm=1., tau_m=20.,
     tau_refrac=.1, tau_syn_E=50., tau_syn_I=5., e_rev_E=0., e_rev_I=-70., i_offset=0.)
@@ -93,7 +94,8 @@ def _read_population(population):
 
 def _configuration(notebook, config, parameters):
     return {"backend": "PyNN / Brian2", "pynn_version": version("PyNN"), "brian2_version": version("brian2"),
-            "model": "IF_cond_exp", "source_notebook": notebook, "source_commit": SOURCE_COMMIT,
+            "model": "IF_cond_exp", "source_notebook": historical_path(notebook), "source_commit": SOURCE_COMMIT,
+            "notebook": notebook,
             "experiment": asdict(config), "parameters": parameters, "parameter_units": PARAMETER_UNITS}
 
 

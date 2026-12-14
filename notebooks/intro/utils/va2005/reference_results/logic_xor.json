@@ -1,0 +1,160 @@
+{
+  "diagnostics": {
+    "sizes": {
+      "output": 25,
+      "relay_A": 25,
+      "relay_B": 28,
+      "inhibitory_A": 30,
+      "inhibitory_B": 30,
+      "input_A": 40,
+      "input_B": 43
+    },
+    "total_neurons": 221,
+    "degree_checks": {
+      "relay_A->output": {
+        "minimum": 3,
+        "mean": 3.4,
+        "maximum": 6,
+        "edges": 85
+      },
+      "relay_B->output": {
+        "minimum": 3,
+        "mean": 3.04,
+        "maximum": 4,
+        "edges": 76
+      },
+      "inhibitory_A->relay_B": {
+        "minimum": 3,
+        "mean": 3.0357142857142856,
+        "maximum": 4,
+        "edges": 85
+      },
+      "inhibitory_B->relay_A": {
+        "minimum": 3,
+        "mean": 3.08,
+        "maximum": 4,
+        "edges": 77
+      },
+      "input_A->relay_A": {
+        "minimum": 3,
+        "mean": 3.16,
+        "maximum": 5,
+        "edges": 79
+      },
+      "input_A->inhibitory_A": {
+        "minimum": 3,
+        "mean": 3.0,
+        "maximum": 3,
+        "edges": 90
+      },
+      "input_B->relay_B": {
+        "minimum": 3,
+        "mean": 3.2142857142857144,
+        "maximum": 4,
+        "edges": 90
+      },
+      "input_B->inhibitory_B": {
+        "minimum": 3,
+        "mean": 3.1666666666666665,
+        "maximum": 4,
+        "edges": 95
+      }
+    },
+    "modified_existing_edges": 677,
+    "added_edges": 0,
+    "excitatory_multiplier": 10.0,
+    "inhibitory_multiplier": 2.0,
+    "functional_validation": "did not pass the tested training protocol",
+    "search_method": "adaptive greedy set multicover on existing graph edges",
+    "size_note": "Population sizes are reconstructed, not fixed to the approximate paper totals.",
+    "paper_total_neurons_approx": 220,
+    "seed": 2045,
+    "attempts": 1,
+    "min_links": 3,
+    "width": 25,
+    "max_width": 66
+  },
+  "evaluation": {
+    "rows": [
+      {
+        "start_ms": 150,
+        "stop_ms": 300,
+        "inputs": [
+          0,
+          0
+        ],
+        "expected": 0,
+        "label": "(0, 0)",
+        "output_rates_hz": [
+          17.866666666666667
+        ],
+        "observed": 0,
+        "passed": true
+      },
+      {
+        "start_ms": 450,
+        "stop_ms": 600,
+        "inputs": [
+          1,
+          0
+        ],
+        "expected": 1,
+        "label": "(1, 0)",
+        "output_rates_hz": [
+          58.4
+        ],
+        "observed": null,
+        "passed": false
+      },
+      {
+        "start_ms": 750,
+        "stop_ms": 900,
+        "inputs": [
+          1,
+          1
+        ],
+        "expected": 0,
+        "label": "(1, 1)",
+        "output_rates_hz": [
+          25.333333333333332
+        ],
+        "observed": 0,
+        "passed": true
+      },
+      {
+        "start_ms": 1050,
+        "stop_ms": 1200,
+        "inputs": [
+          0,
+          1
+        ],
+        "expected": 1,
+        "label": "(0, 1)",
+        "output_rates_hz": [
+          66.93333333333334
+        ],
+        "observed": 1,
+        "passed": true
+      },
+      {
+        "start_ms": 1350,
+        "stop_ms": 1500,
+        "inputs": [
+          0,
+          0
+        ],
+        "expected": 0,
+        "label": "(0, 0)",
+        "output_rates_hz": [
+          15.466666666666667
+        ],
+        "observed": 0,
+        "passed": true
+      }
+    ],
+    "all_passed": false,
+    "low_hz": 40.0,
+    "high_hz": 60.0,
+    "interpretation": "Measured candidate behavior; no tuning or success is assumed."
+  }
+}

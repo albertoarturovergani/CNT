@@ -35,7 +35,7 @@ voltage-reference checkboxes, state traces and result downloads. See the
 and the network-development roadmap.
 
 Spiking lessons also include Single clique, a
-[new local cell-model comparison notebook](notebooks/intro/eg_testing-cell-models-local.ipynb),
+[new local cell-model comparison notebook](notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-local.ipynb),
 Decaying, Diverging, Small World and the 4000-cell Brian2 COBA benchmark. SpiNNaker-only
 models and the original STDP experiment are linked to their source notebooks.
 
@@ -61,6 +61,22 @@ benchmark remains available separately.
 Use the [dashboard-only installation](dashboard/README.md#smaller-dashboard-only-installation)
 for the interactive app, or install the full tutorial below. Both run through
 `dashboard/launch.py` and use the same local Python models.
+
+## Vogels & Abbott (2005): signal propagation and logic gates
+
+Follow the [Brian2 notebook](notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb)
+through all eight figures: autonomous COBA/CUBA activity, rate and synfire
+propagation, interacting pathways, and logic circuits. The example uses 10,000
+neurons and includes saved plots, calibration records, and explicit replication
+limitations. Its modules are in
+[`notebooks/intro/utils/va2005/`](notebooks/intro/utils/va2005/).
+
+The default walkthrough now displays the **computed 441-point Figure 1 map**
+(lifetime, firing rate and ISI CV), loading its saved numerical results. Set
+`RECOMPUTE_FIGURE1 = True` to repeat that full sweep. Other optional switches
+enable the remaining long protocols. NOT and switch pass the tested conditions;
+XOR and flip-flop still need calibration, so this is not a complete quantitative replication.
+See the [execution and validation guide](docs/vogels-abbott-2005.md).
 
 ## Student quick start: run locally
 
@@ -145,7 +161,7 @@ remote route is unavailable.
 Some notebooks use sPyNNaker-specific neuron or plasticity models and require a
 SpiNNaker hardware environment. On [SANDS](https://sands.cs.man.ac.uk/), select the
 managed **sPyNNaker** kernel for the
-[hardware balanced-network example](notebooks/intro/paper_balance-network_sPyNNaker.ipynb).
+[hardware balanced-network example](notebooks/intro/Balance%20Network%20Theory/paper_balance-network_sPyNNaker.ipynb).
 Platform access uses [EBRAINS](https://www.ebrains.eu/) credentials. The common
 student setup and dashboard use Brian2/TVB on the CPU. The same repository can be
 used locally or on a teaching server; see the
@@ -153,25 +169,63 @@ used locally or on a teaching server; see the
 
 For course issues, write to albertoarturo.vergani@unipv.it.
 
+## Repository layout
+
+The notebooks are grouped by topic. The folder names below include spaces, so quote
+their paths in shell commands.
+
+```text
+CNT/
+├── cnt_paths.py                    # shared local path resolution
+├── notebooks/
+│   ├── intro/
+│   │   ├── PyNN Tutorial/          # main course notebook
+│   │   ├── eg_cell and networks/   # cell/network examples and exercises
+│   │   ├── Balance Network Theory/
+│   │   └── utils/                 # python_utils.py, VA and va2005 support
+│   ├── numerical methods/
+│   │   ├── brian2/
+│   │   ├── TVB/
+│   │   └── utils.py
+│   └── outputs/                   # generated results
+├── dashboard/
+└── docs/
+```
+
+Open JupyterLab from the repository root or a folder inside this checkout. Notebook
+setup cells locate the repository before resolving shared utilities and local data;
+generated results are kept under `notebooks/outputs/`. Keep the checkout together
+when copying it to another computer.
+
+For example, from the repository root:
+
+```bash
+python -m jupyterlab "notebooks/intro/PyNN Tutorial/CNT_notebook.ipynb"
+```
+
 ## Content:
-- [Main Course Notebook](notebooks/intro/CNT_notebook.ipynb)
-- [Example: Blank Network](notebooks/intro/eg_blank-network.ipynb)
-- [Example: Decaying Network](notebooks/intro/eg_decaying-network.ipynb)
-- [Example: Diverging Network](notebooks/intro/eg_diverging-network.ipynb)
-- [Example: Entry Network](notebooks/intro/eg_entry-network.ipynb)
-- [Example: Single Cell](notebooks/intro/eg_single-cell.ipynb)
-- [Example: Single Clique](notebooks/intro/eg_single-clique.ipynb)
-- [Example: Small-World Network](notebooks/intro/eg_small-world-network.ipynb)
-- [Testing: Cell Models in the Network](notebooks/intro/eg_testing-cell-models-network.ipynb)
-- [Testing: All locally supported PyNN/Brian2 and CNT Brian2 cell models](notebooks/intro/eg_testing-cell-models-local.ipynb)
-- [Testing: STDP Model in the Network](notebooks/intro/eg_testing-STDP-model-network.ipynb)
-- [Exercise: Network A](notebooks/intro/ex_network_A.ipynb)
-- [Exercise: Network B](notebooks/intro/ex_network_B.ipynb)
-- [Paper: Balanced Network (brian2)](notebooks/intro/paper_balance-network_brian2.ipynb)
-- [Paper: Balanced Network (sPyNNaker)](notebooks/intro/paper_balance-network_sPyNNaker.ipynb)
-- [Examples with Brian2](notebooks/numerical-methods/brian2/)
-- [TVB Models](notebooks/numerical-methods/TVB/)
-- [Utility Functions for Numerical Methods](notebooks/numerical-methods/utils.py)
+
+- [Main Course Notebook](notebooks/intro/PyNN%20Tutorial/CNT_notebook.ipynb)
+- [Example: Blank Network](notebooks/intro/eg_cell%20and%20networks/eg_blank-network.ipynb)
+- [Example: Decaying Network](notebooks/intro/eg_cell%20and%20networks/eg_decaying-network.ipynb)
+- [Example: Diverging Network](notebooks/intro/eg_cell%20and%20networks/eg_diverging-network.ipynb)
+- [Example: Entry Network](notebooks/intro/eg_cell%20and%20networks/eg_entry-network.ipynb)
+- [Example: Single Cell](notebooks/intro/eg_cell%20and%20networks/eg_single-cell.ipynb)
+- [Example: Single Clique](notebooks/intro/eg_cell%20and%20networks/eg_single-clique.ipynb)
+- [Example: Small-World Network](notebooks/intro/eg_cell%20and%20networks/eg_small-world-network.ipynb)
+- [Testing: Cell Models in the Network](notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-network.ipynb)
+- [Testing: All locally supported PyNN/Brian2 and CNT Brian2 cell models](notebooks/intro/eg_cell%20and%20networks/eg_testing-cell-models-local.ipynb)
+- [Testing: STDP Model in the Network](notebooks/intro/eg_cell%20and%20networks/eg_testing-STDP-model-network.ipynb)
+- [Exercise: Network A](notebooks/intro/eg_cell%20and%20networks/ex_network_A.ipynb)
+- [Exercise: Network B](notebooks/intro/eg_cell%20and%20networks/ex_network_B.ipynb)
+- [Paper: Balanced Network (brian2)](notebooks/intro/Balance%20Network%20Theory/paper_balance-network_brian2.ipynb)
+- [Paper: Vogels & Abbott (2005), figure-by-figure Brian2 reconstruction](notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb)
+- [Paper: Balanced Network (sPyNNaker)](notebooks/intro/Balance%20Network%20Theory/paper_balance-network_sPyNNaker.ipynb)
+- [Numerical neuroscience: part A](notebooks/numerical%20methods/neuroscience_A.ipynb)
+- [Numerical neuroscience: part B](notebooks/numerical%20methods/neuroscience_B.ipynb)
+- [Examples with Brian2](notebooks/numerical%20methods/brian2/)
+- [TVB Models](notebooks/numerical%20methods/TVB/)
+- [Utility Functions for Numerical Methods](notebooks/numerical%20methods/utils.py)
 
 
 ## Knowledge assumptions: 

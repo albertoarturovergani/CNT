@@ -489,7 +489,7 @@ def simulate_balanced_plasticity(config=BalancedPlasticityConfig(), on_update=No
             return {"configuration": {"experiment": config_dict, "backend": "Brian2", "brian2_version": version("brian2"),
                         "cell_parameters": params, "random_stream_seeds": seeds,
                         "plasticity_scope": constants["scope"], "references": REFERENCES,
-                        "source_benchmark": "notebooks/intro/paper_balance-network_brian2.ipynb",
+                        "source_benchmark": "notebooks/intro/Balance Network Theory/paper_balance-network_brian2.ipynb",
                         "source_implementation": "dashboard/cnt_dashboard/balanced_plasticity.py",
                         "analog_sample_interval_ms": analog_step*config.dt_ms,
                         "history_times_ms": plasticity["time_ms"].tolist(),
