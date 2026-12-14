@@ -1,6 +1,6 @@
 # Vogels & Abbott (2005): a Brian2 reconstruction
 
-Open the [notebook](../notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb) for an
+Open the [notebook](../notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2.ipynb) for an
 English, figure-by-figure reconstruction of *Signal Propagation and Logic Gating
 in Networks of Integrate-and-Fire Neurons*
 ([article DOI](https://doi.org/10.1523/JNEUROSCI.3508-05.2005)).
@@ -17,13 +17,13 @@ Install the repository's root [requirements](../requirements.txt) following the
 [course quick start](quickstart.md), then start JupyterLab from the repository root:
 
 ```bash
-python -m jupyterlab "notebooks/intro/Balance Network Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb"
+python -m jupyterlab "notebooks/intro/Balance Network Theory/Vogels_Abbott_2005_Brian2.ipynb"
 ```
 
 On Windows, with the root virtual environment already installed:
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyterlab "notebooks/intro/Balance Network Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb"
+.\.venv\Scripts\python.exe -m jupyterlab "notebooks/intro/Balance Network Theory/Vogels_Abbott_2005_Brian2.ipynb"
 ```
 
 Select the course Python kernel and run cells from the top. The notebook resolves
@@ -46,7 +46,7 @@ maximum seconds per code cell. It uses the profile and switches saved in the not
 
 | Location | Purpose |
 | --- | --- |
-| [Notebook](../notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb) | Equations, English explanations, protocols, and saved plots |
+| [Notebook](../notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2.ipynb) | Equations, English explanations, protocols, and saved plots |
 | [Figure 1 sweep](../notebooks/intro/utils/va2005/va2005_fig1.py) | Completed grid loading, resumable parallel recomputation, and three-panel plotting |
 | [Core](../notebooks/intro/utils/va2005/va2005_core.py) | Brian2 neurons/synapses, graph generation, pathway auditing, and metrics |
 | [Analysis](../notebooks/intro/utils/va2005/va2005_analysis.py) | Background diagnostics and pathway figures |

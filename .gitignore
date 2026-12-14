@@ -1,5 +1,7 @@
 # folders
 notebooks/outputs/
+# Generated Colab reference archive
+notebooks/intro/Balance Network Theory/CNT_STDP_reference.zip
 notebooks/**/reports/
 notebook/intro/..* 
 

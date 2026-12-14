@@ -228,6 +228,14 @@ JSON and the embedded NPZ JSON record the selected source/target and candidate
 routes, with their cost definition. Conductances in exports are `uS`; displayed
 weight plots use `nS`.
 
+## Separate pathway-learning notebook
+
+The [STDP pathway-learning notebook](stdp-pathway-learning.md) uses the separate
+10,000-neuron reconstruction, sequential training and frozen-weight tests of
+novel L1-only signals. Its measured pilot distinguishes weight strengthening
+from improved transmission. It does not reuse this dashboard's smaller, driven
+network as evidence for the original self-sustained model.
+
 ## Sources
 
 - Vogels T.P., Abbott L.F. (2005). [Signal propagation and logic gating in networks of integrate-and-fire neurons](https://doi.org/10.1523/JNEUROSCI.3508-05.2005).

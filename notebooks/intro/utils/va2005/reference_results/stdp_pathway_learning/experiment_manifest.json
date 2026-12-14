@@ -1,0 +1,42 @@
+{
+  "config": {
+    "n": 10000,
+    "p": 0.02,
+    "dt_ms": 0.1,
+    "seed": 2005,
+    "model": "COBA",
+    "we": 0.5,
+    "wi": 6.0,
+    "bias_mV": 0.0,
+    "warmup_ms": 300.0,
+    "backend": "numpy",
+    "startup_ms": 50.0,
+    "startup_mV": 20.0,
+    "state_dt_ms": 1.0
+  },
+  "training_repetitions": 24,
+  "core_sha256": "7e85eafde751bdc0c33c4eccdb306fdccd2d54e8631c87b6bd36af270e08ebe5",
+  "engine_sha256": "d5c540ad982059f8337afecbe4f7ca7600c69b1ceed735a31c6d74fdb620ccfd",
+  "graph_sha256": "33fd172f9738e46eafe4e2ff5c16c141bf805d98ade5cf7f2420d5ca4fd1e038",
+  "files": {
+    "baseline_paper_readout.npz": "c4a84e2772bc847abc45c678291025e0e29f4b8402180c9275be00909ceeca65",
+    "baseline_working.npz": "0284387adf338b039fcff68ba12bfab9108ee032d5089808089e55c5827bae49",
+    "calibration_manual.npz": "1f20f169ea45d292e1d2101d978fa0ae6a766dd16bc6c321b9ad4cbaac940ee2",
+    "calibration_ordered.npz": "4ec350e8fc7556393456ae4781d3510e4fab46b0c645aa3be249487562dcdb18",
+    "calibration_shuffled.npz": "8b7879b9b51b50d2931d3d08756e2d901cdf40381cec4fdaf493dcfc01d99dc0",
+    "calibration_static.npz": "3d55eabfbbe73eac0816a28e8fed137544bba2b8e8c9b968831f5cc0b127f21b",
+    "graph.npz": "8ff3e24eb6da8b31a1a1877fb948097ea6573310ed154362611c2fb1991c4deb",
+    "preparation.npz": "f747ef205cbdb78a48bc61361c57faa6fcd9fe7cca69d2a4bd97004c224a7478",
+    "quiet_manual.npz": "9799b263638bdf7cbbaf95726cfe29e421896d74b999069d0103ebaf7b195e26",
+    "quiet_ordered.npz": "f28f29652f30c082f36bcaa2dad4419e8d157f63f55763c2f3ee5400a8a9d33e",
+    "quiet_shuffled.npz": "2b91ac40e194f12bd80d71ea06324f73a95917d4c4190215bee97576ce89f383",
+    "quiet_static.npz": "8c561b2b53511efe2b8a649a111e3e06eb29ccd5f6d78ff2459509a1bafc6927",
+    "test_manual.npz": "5410e662041eec904d93e1c19da587471dabaf94333481c5ec35252ef400f68b",
+    "test_ordered.npz": "359c9b85c1a172021e145da2811865687ec114d68ade5ef748387c0901618e63",
+    "test_shuffled.npz": "e54d5983a71c71530c392381acacd820e80cc0e116fb972965b27d375ea67a82",
+    "test_static.npz": "5a777215e9b298b6fa6736a0a0be623d38d58360e6b6d57d06ab15dc9c21dbef",
+    "training_ordered.npz": "5e3c525d225235ee663575de5b72a175396a2fa92d07e1f3e8b15bb626634d89",
+    "training_shuffled.npz": "22039d263e70a85a93a5f72a12296bdd2824cbfca91f9dcb1525f4a4892d577b",
+    "training_static.npz": "9735ed6a70e9da42bf0ef12c1bbfd4553aa2112bb4cdb9a3099ad95a212da6d1"
+  }
+}

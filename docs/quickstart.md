@@ -252,7 +252,7 @@ simulators or long notebook experiments.
    TVB notebooks.
 
 For a figure-by-figure paper reconstruction, open
-[Vogels & Abbott (2005) in Brian2](../notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb).
+[Vogels & Abbott (2005) in Brian2](../notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2.ipynb).
 Its first cell locates the modules under `notebooks/intro/utils/va2005`; outputs
 are written to `notebooks/outputs/vogels_abbott_2005`. Start with
 `PROFILE = 'walkthrough'` to display the completed 441-point Figure 1 map

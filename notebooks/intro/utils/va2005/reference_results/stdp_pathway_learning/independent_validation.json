@@ -1,0 +1,23 @@
+{
+  "tests_run": 8,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "test_network_neurons": 40,
+  "scope": "Synthetic metric checks, actual Brian2 pair updates and short valid-pathway simulations; not evidence of full-scale learning success.",
+  "checks": [
+    "causal and anti-causal exponential pair windows",
+    "zero-lag pre-before-post ordering",
+    "bitwise frozen weights",
+    "E\u2192E-only plasticity",
+    "immutable graph and valid existing pathway",
+    "matched teacher counts and packet jitter",
+    "static-control identity",
+    "L1-only frozen input",
+    "parameter and recording-selection cache rejection",
+    "per-neuron current cancellation",
+    "undefined silent correlations",
+    "fixed-lag gain and raw error",
+    "independent calibration lag"
+  ]
+}

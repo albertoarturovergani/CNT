@@ -64,7 +64,7 @@ for the interactive app, or install the full tutorial below. Both run through
 
 ## Vogels & Abbott (2005): signal propagation and logic gates
 
-Follow the [Brian2 notebook](notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb)
+Follow the [Brian2 notebook](notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2.ipynb)
 through all eight figures: autonomous COBA/CUBA activity, rate and synfire
 propagation, interacting pathways, and logic circuits. The example uses 10,000
 neurons and includes saved plots, calibration records, and explicit replication
@@ -77,6 +77,37 @@ The default walkthrough now displays the **computed 441-point Figure 1 map**
 enable the remaining long protocols. NOT and switch pass the tested conditions;
 XOR and flip-flop still need calibration, so this is not a complete quantitative replication.
 See the [execution and validation guide](docs/vogels-abbott-2005.md).
+
+
+## STDP pathway-learning experiment
+
+The [STDP notebook](notebooks/intro/Balance%20Network%20Theory/STDP_Pathway_Learning_Brian2.ipynb) starts with a short explanation of spike-timing-dependent
+plasticity, then measures the background, selects an existing six-layer pathway,
+trains its activity sequence, and tests novel L1-only signals with frozen weights.
+It uses the 10,000-neuron reconstruction and compares fixed weights, ordered STDP,
+shuffled training, and manual pathway enhancement. The completed 24-sequence pilot
+and all plots are loaded by default; `RECOMPUTE = True` repeats the experiments.
+Ordered training strengthens the selected connections in this pilot, but does
+**not** improve held-out transmission over the static control. See the
+[protocol and recorded results](docs/stdp-pathway-learning.md).
+
+## Google Colab notebooks
+
+Use [Vogels_Abbott_2005_Brian2_Colab.ipynb](notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2_Colab.ipynb)
+for the paper walkthrough, or
+[STDP_Pathway_Learning_Brian2_Colab.ipynb](notebooks/intro/Balance%20Network%20Theory/STDP_Pathway_Learning_Brian2_Colab.ipynb)
+for the learning experiment. Both contain their supporting code and a setup cell
+for a Python 3.12+ CPU runtime. The original network size and scientific settings
+are retained, including the all-neuron conductance diagnostic in CNT and the
+open student question in STDP.
+
+STDP opens the completed pilot by default. Upload the generated archive
+`notebooks/intro/Balance Network Theory/CNT_STDP_reference.zip` (about 204 MiB), or select
+`recompute` to run a new experiment without that archive. The ZIP is an ignored
+delivery artifact; regenerate it with
+`python notebooks/intro/utils/va2005/build_colab_notebooks.py` when preparing a
+fresh checkout for students. See the [Colab guide](docs/colab-notebooks.md) for
+upload, Drive, recomputation and result-export instructions.
 
 ## Student quick start: run locally
 
@@ -219,7 +250,8 @@ python -m jupyterlab "notebooks/intro/PyNN Tutorial/CNT_notebook.ipynb"
 - [Exercise: Network A](notebooks/intro/eg_cell%20and%20networks/ex_network_A.ipynb)
 - [Exercise: Network B](notebooks/intro/eg_cell%20and%20networks/ex_network_B.ipynb)
 - [Paper: Balanced Network (brian2)](notebooks/intro/Balance%20Network%20Theory/paper_balance-network_brian2.ipynb)
-- [Paper: Vogels & Abbott (2005), figure-by-figure Brian2 reconstruction](notebooks/intro/Balance%20Network%20Theory/CNT_Vogels_Abbott_2005_Brian2.ipynb)
+- [Paper: Vogels & Abbott (2005), figure-by-figure Brian2 reconstruction](notebooks/intro/Balance%20Network%20Theory/Vogels_Abbott_2005_Brian2.ipynb)
+- [STDP: learned pathway strengthening and frozen-weight testing](notebooks/intro/Balance%20Network%20Theory/STDP_Pathway_Learning_Brian2.ipynb)
 - [Paper: Balanced Network (sPyNNaker)](notebooks/intro/Balance%20Network%20Theory/paper_balance-network_sPyNNaker.ipynb)
 - [Numerical neuroscience: part A](notebooks/numerical%20methods/neuroscience_A.ipynb)
 - [Numerical neuroscience: part B](notebooks/numerical%20methods/neuroscience_B.ipynb)
