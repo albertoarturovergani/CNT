@@ -24,9 +24,18 @@ PyNN is a Python library for simulating neural networks. It provides a common in
 
 TheVirtualBrain is a framework for the simulation of the dynamics of large-scale brain networks with biologically realistic connectivity. TheVirtualBrain uses tractographic data (DTI/DSI) to generate connectivity matrices and build cortical and subcortical brain networks. The connectivity matrix defines the connection strengths and time delays via signal transmission between all network nodes. Various neural mass models are available in the repertoire of TheVirtualBrain and define the dynamics of a network node. Together, the neural mass models at the network nodes and the connectivity matrix define the Virtual Brain. TheVirtualBrain simulates and generates the time courses of various forms of neural activity including Local Field Potentials (LFP) and firing rate, as well as brain imaging data such as EEG, MEG and BOLD activations as observed in fMRI. TheVirtualBrain is foremost a scientific simulation platform and provides all means necessary to generate, manipulate and visualize connectivity and network dynamics. In addition, TheVirtualBrain comprises a set of classical time series analysis tools, structural and functional connectivity analysis tools, as well as parameter exploration facilities by launching parallel simulations on a cluster.
 
-## S.I.M.U.L.A.T.I.O.N. framework
+## S.I.M.U.L.A.T.I.O.N. project
 
-[Plan a spiking network experiment](notebooks/intro/SIMULATION%20Framework/) with ten design questions. Start with the worksheet, then [run the PyNN notebook](notebooks/intro/SIMULATION%20Framework/SIMULATION_framework.ipynb) in local JupyterLab or EBRAINS Lab. Compare a recurrent network with and without synaptic learning in NEST and Brian 2.
+**How do you design a spiking neural network simulation?** Start with a prediction and decide what would count as evidence against it. The [ten design questions](notebooks/intro/SIMULATION%20Framework/#ten-design-questions) help you choose the cells, connections, inputs, numerical methods and measurements for your experiment.
+
+Use the [design worksheet](notebooks/intro/SIMULATION%20Framework/Design_sheet.pdf) with any simulator. Then try the four [Python examples](notebooks/intro/SIMULATION%20Framework/#running-the-examples) to see how individual decisions affect the result.
+
+| Example | Question to test |
+| --- | --- |
+| [1. Ten neuron models](notebooks/intro/SIMULATION%20Framework/SIMULATION_cell_models.ipynb) | Can a single current step distinguish models with different synaptic kinetics? |
+| [2. Small circuits and numerical methods](notebooks/intro/SIMULATION%20Framework/SIMULATION_mini_labs.ipynb) | Why can the same nine arrivals produce nine, three or zero spikes? |
+| [3. Stimuli and target populations](notebooks/intro/SIMULATION%20Framework/SIMULATION_inputs.ipynb) | How does the response change when you vary the waveform or the cells receiving it? |
+| [4. Propagation and logic in a recurrent network](notebooks/intro/SIMULATION%20Framework/SIMULATION_Vogels_Abbott.ipynb) | Can a synchronous volley reach a distant population, and can another input block transmission? |
 
 ## Interactive neural model dashboard
 
@@ -215,7 +224,7 @@ CNT/
 ├── notebooks/
 │   ├── intro/
 │   │   ├── PyNN Tutorial/          # main course notebook
-│   │   ├── SIMULATION Framework/   # design worksheet and PyNN experiment
+│   │   ├── SIMULATION Framework/   # ten design questions and four examples
 │   │   ├── eg_cell and networks/   # cell/network examples and exercises
 │   │   ├── Balance Network Theory/
 │   │   └── utils/                 # python_utils.py, VA and va2005 support
@@ -242,7 +251,7 @@ python -m jupyterlab "notebooks/intro/PyNN Tutorial/CNT_notebook.ipynb"
 ## Content:
 
 - [Main Course Notebook](notebooks/intro/PyNN%20Tutorial/CNT_notebook.ipynb)
-- [S.I.M.U.L.A.T.I.O.N. framework](notebooks/intro/SIMULATION%20Framework/) · [Notebook](notebooks/intro/SIMULATION%20Framework/SIMULATION_framework.ipynb) · [Worksheet](notebooks/intro/SIMULATION%20Framework/Design_sheet.pdf)
+- [S.I.M.U.L.A.T.I.O.N. project](notebooks/intro/SIMULATION%20Framework/) · [Design worksheet](notebooks/intro/SIMULATION%20Framework/Design_sheet.pdf) · [Code review](notebooks/intro/SIMULATION%20Framework/Tip1_code_review.pdf)
 - [Example: Blank Network](notebooks/intro/eg_cell%20and%20networks/eg_blank-network.ipynb)
 - [Example: Decaying Network](notebooks/intro/eg_cell%20and%20networks/eg_decaying-network.ipynb)
 - [Example: Diverging Network](notebooks/intro/eg_cell%20and%20networks/eg_diverging-network.ipynb)

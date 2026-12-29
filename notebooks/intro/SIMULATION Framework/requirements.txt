@@ -1,0 +1,12 @@
+# Python 3.12, Linux x86_64. Use a fresh environment for the SIMULATION project.
+numpy==2.6.0
+matplotlib==3.11.2
+scipy==1.18.1
+brian2==2.10.1
+PyNN==0.14.1
+neo==0.14.6
+quantities==0.17.0
+lazyarray==0.7.0
+nest-simulator==3.10.0
+ipykernel==7.4.0
+ipython==9.19.1
