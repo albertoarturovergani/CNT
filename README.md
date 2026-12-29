@@ -24,6 +24,10 @@ PyNN is a Python library for simulating neural networks. It provides a common in
 
 TheVirtualBrain is a framework for the simulation of the dynamics of large-scale brain networks with biologically realistic connectivity. TheVirtualBrain uses tractographic data (DTI/DSI) to generate connectivity matrices and build cortical and subcortical brain networks. The connectivity matrix defines the connection strengths and time delays via signal transmission between all network nodes. Various neural mass models are available in the repertoire of TheVirtualBrain and define the dynamics of a network node. Together, the neural mass models at the network nodes and the connectivity matrix define the Virtual Brain. TheVirtualBrain simulates and generates the time courses of various forms of neural activity including Local Field Potentials (LFP) and firing rate, as well as brain imaging data such as EEG, MEG and BOLD activations as observed in fMRI. TheVirtualBrain is foremost a scientific simulation platform and provides all means necessary to generate, manipulate and visualize connectivity and network dynamics. In addition, TheVirtualBrain comprises a set of classical time series analysis tools, structural and functional connectivity analysis tools, as well as parameter exploration facilities by launching parallel simulations on a cluster.
 
+## S.I.M.U.L.A.T.I.O.N. framework
+
+[Plan a spiking network experiment](notebooks/intro/SIMULATION%20Framework/) with ten design questions. Start with the worksheet, then [run the PyNN notebook](notebooks/intro/SIMULATION%20Framework/SIMULATION_framework.ipynb) in local JupyterLab or EBRAINS Lab. Compare a recurrent network with and without synaptic learning in NEST and Brian 2.
+
 ## Interactive neural model dashboard
 
 The [`dashboard/`](dashboard/) provides **Spiking** pages for single-compartment neurons
@@ -211,6 +215,7 @@ CNT/
 ├── notebooks/
 │   ├── intro/
 │   │   ├── PyNN Tutorial/          # main course notebook
+│   │   ├── SIMULATION Framework/   # design worksheet and PyNN experiment
 │   │   ├── eg_cell and networks/   # cell/network examples and exercises
 │   │   ├── Balance Network Theory/
 │   │   └── utils/                 # python_utils.py, VA and va2005 support
@@ -237,6 +242,7 @@ python -m jupyterlab "notebooks/intro/PyNN Tutorial/CNT_notebook.ipynb"
 ## Content:
 
 - [Main Course Notebook](notebooks/intro/PyNN%20Tutorial/CNT_notebook.ipynb)
+- [S.I.M.U.L.A.T.I.O.N. framework](notebooks/intro/SIMULATION%20Framework/) · [Notebook](notebooks/intro/SIMULATION%20Framework/SIMULATION_framework.ipynb) · [Worksheet](notebooks/intro/SIMULATION%20Framework/Design_sheet.pdf)
 - [Example: Blank Network](notebooks/intro/eg_cell%20and%20networks/eg_blank-network.ipynb)
 - [Example: Decaying Network](notebooks/intro/eg_cell%20and%20networks/eg_decaying-network.ipynb)
 - [Example: Diverging Network](notebooks/intro/eg_cell%20and%20networks/eg_diverging-network.ipynb)
